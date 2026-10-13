@@ -18,7 +18,7 @@
             value-field="id"
             label-field="name"
             mode="remote"
-            :fetch-api="getUserOptions"
+            :fetch-api="fetchOperatorOptions"
             filterable
             clearable
           />
@@ -150,6 +150,10 @@
   const moduleOptions = computed(() => adLogModuleOption.map((e) => ({ ...e, label: t(e.label) })));
   const actionOptions = computed(() => adLogActionOption.map((e) => ({ ...e, label: t(e.label) })));
   const moduleLabelMap = computed(() => new Map(adLogModuleOption.map((e) => [e.value, e.label])));
+
+  // 操作人下拉：拉取选项时含停用用户，避免已停用的操作人在筛选框回显成裸 ID（仅广告日志页，不动共享组件）
+  const fetchOperatorOptions = (params: Record<string, any> = {}) =>
+    getUserOptions({ ...params, includeDisabled: true });
   const actionLabelMap = computed(() => new Map(adLogActionOption.map((e) => [e.value, e.label])));
 
   function moduleLabel(module: string) {

@@ -237,8 +237,10 @@
   import { AdvertisingRouteEnum } from '@/enums/routeEnum';
 
   import { fmtAmount, fmtDate, fmtDateTime } from '../utils';
+  import useUserMap from '@/views/advertising/useUserMap';
   import type { DataTableColumn } from 'naive-ui';
 
+  const { getUserName, loadUserMap } = useUserMap();
   const { t } = useI18n();
   const message = useMessage();
   const router = useRouter();
@@ -335,6 +337,7 @@
   /* eslint-enable no-use-before-define */
 
   async function fetchData() {
+    loadUserMap();
     loading.value = true;
     try {
       const params: AdApprovalPageParams = {
@@ -760,7 +763,7 @@
         { label: '用印状态', value: res?.sealStatusLabel || '-' },
         { label: '合同状态', value: res?.statusLabel || '-' },
         { label: '作废原因', value: c.voidReason || '-' },
-        { label: '作废申请人', value: c.voidApplicantId || '-' },
+        { label: '作废申请人', value: getUserName(c.voidApplicantId) },
       ];
       return {
         base,

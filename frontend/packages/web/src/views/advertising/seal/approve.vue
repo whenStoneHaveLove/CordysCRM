@@ -21,7 +21,7 @@
                 }}</n-descriptions-item>
                 <n-descriptions-item label="申请份数">{{ detail.record.appliedCopies || '-' }}</n-descriptions-item>
                 <n-descriptions-item label="申请备注">{{ detail.record.applyRemark || '-' }}</n-descriptions-item>
-                <n-descriptions-item label="申请人">{{ detail.record.applicantId || '-' }}</n-descriptions-item>
+                <n-descriptions-item label="申请人">{{ getUserName(detail.record.applicantId) }}</n-descriptions-item>
                 <n-descriptions-item label="状态">{{ detail.statusLabel || '-' }}</n-descriptions-item>
               </n-descriptions>
             </n-card>
@@ -77,9 +77,11 @@
   import CrmCard from '@/components/pure/crm-card/index.vue';
 
   import { approveAdSeal, getAdSealDetail, rejectAdSeal } from '@/api/modules';
+  import useUserMap from '@/views/advertising/useUserMap';
 
   import { AdvertisingRouteEnum } from '@/enums/routeEnum';
 
+  const { getUserName, loadUserMap } = useUserMap();
   const { t } = useI18n();
   const route = useRoute();
   const router = useRouter();
@@ -135,6 +137,7 @@
   }
 
   async function fetchDetail() {
+    loadUserMap();
     loading.value = true;
     try {
       detail.value = await getAdSealDetail(sealId);

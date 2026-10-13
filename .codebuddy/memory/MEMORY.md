@@ -37,6 +37,7 @@
 - 命名：web `module.advertising.downstreamMedia = '下游客户'`（不是「下游媒体」）
 - 下拉选项**禁止回退展示 ID**：客户 `customerName||name`、上游/下游 `resourceName||name`、合同 `[contractNo,contractName]`、业务主体 `name`、字典 `dictLabel/dictValue`
 - 用户 ID→姓名走 `useUserMap.ts`（`loadUserMap()`/`getUserName(id)`），禁止直显 createUser/approveUser/payUser/applicantId。**查用户须带 `includeDisabled: true`**：后端 `/user/option` 默认只返启用用户，用户被停用后姓名会退化成裸 ID（web 与 mobile 的 `useUserMap.ts` 均已加 `includeDisabled: true`；mobile 订单详情「其他」区块已补 修改人/修改时间）
+- **`CrmUserSelect` 共享组件（含停用机制）**：内置 `showIncludeDisabled` prop 仅是「加『包含停用』勾选框、需手动开启」，且未开启时反而 `list.filter(enable!==false)` 过滤掉停用项——**不会**自动让已存的停用值回显成姓名。要让停用用户自动回显，必须把 `:fetch-api` 包成 `(p)=>getUserOptions({...p, includeDisabled:true})`。广告日志页 `advertising/log/index.vue` 已如此处理；`system/*`、`customer/*`、高级筛选、转交等共享用法保持不动（超出广告范围）。另：web `seal/approve.vue`(申请人)、`approval/index.vue`(作废申请人) 曾直显 `applicantId/voidApplicantId` 裸 ID，已改走 `getUserName`
 - `CrmDescription` 是 h-full 全屏组件，多段详情须自绘描述块
 - 表单机制：`form/config.ts` 的 `AD_FORM_CONFIG[key]`（groups/selectApis/dynamicOptions/resetOn/attachments/mapDetail/buildPayload/validate）+ `form/AdForm.vue`；薄入口 `contract|customer|businessEntity/form.vue`；receipt/seal/upstreamAgent 走 AdForm；order/change/payout/downstreamMedia 专用表单。合同附件用 `uploadTempAttachment` 临时上传 + `sealFileUrls(tempFileId)` 保存（编辑回填用 fileUrl 当 id）
 - **易错点**：`enumLabel` 两套签名——`order/form.vue`、`payout/form.vue` 是 `(options,value)`；`change/create.vue` 是 `(key|options,value)`（已兼容两者）
