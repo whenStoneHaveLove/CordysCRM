@@ -36,12 +36,13 @@
 - 付款真实字段：`billType/orderId/amount/paymentTime/type/mediaIds/mediaDetails/voucherUrl/remark`；**不存在** `billNo/paymentMethod/ourBankName/ourBankAccount/customerId/projectName/paymentDate`。订单型 `getAdPayoutMedia(orderId)`（**string 路径参数**，传对象→`[object Object]` 400）+ `getAdPayoutRemaining(orderId)`，明细自带 `accountList`；非订单型选**下游客户**(`getAdDownstreamMediaPage`)→`getAdDownstreamMediaAccounts(mediaId)` 选账户→单条 `mediaDetails`+`mediaIds:[mediaId]`
 - 命名：web `module.advertising.downstreamMedia = '下游客户'`（不是「下游媒体」）
 - 下拉选项**禁止回退展示 ID**：客户 `customerName||name`、上游/下游 `resourceName||name`、合同 `[contractNo,contractName]`、业务主体 `name`、字典 `dictLabel/dictValue`
-- 用户 ID→姓名走 `useUserMap.ts`（`loadUserMap()`/`getUserName(id)`），禁止直显 createUser/approveUser/payUser/applicantId
+- 用户 ID→姓名走 `useUserMap.ts`（`loadUserMap()`/`getUserName(id)`），禁止直显 createUser/approveUser/payUser/applicantId。**查用户须带 `includeDisabled: true`**：后端 `/user/option` 默认只返启用用户，用户被停用后姓名会退化成裸 ID（web 与 mobile 的 `useUserMap.ts` 均已加 `includeDisabled: true`；mobile 订单详情「其他」区块已补 修改人/修改时间）
 - `CrmDescription` 是 h-full 全屏组件，多段详情须自绘描述块
 - 表单机制：`form/config.ts` 的 `AD_FORM_CONFIG[key]`（groups/selectApis/dynamicOptions/resetOn/attachments/mapDetail/buildPayload/validate）+ `form/AdForm.vue`；薄入口 `contract|customer|businessEntity/form.vue`；receipt/seal/upstreamAgent 走 AdForm；order/change/payout/downstreamMedia 专用表单。合同附件用 `uploadTempAttachment` 临时上传 + `sealFileUrls(tempFileId)` 保存（编辑回填用 fileUrl 当 id）
 - **易错点**：`enumLabel` 两套签名——`order/form.vue`、`payout/form.vue` 是 `(options,value)`；`change/create.vue` 是 `(key|options,value)`（已兼容两者）
 - **易错点**：`van-date-picker` 无 `model-value` 时停在 2020-01-01，凡「点开选日期」入口必须显式初始化（空→今天、有值→回填），并区分字段级/行级上下文
 - **易错点**：lib-shared 的 ad API 默认导出是**工厂** `useXxxApi`，mobile barrel 必须 `useXxxApi(CDR)` 实例化后再导出
+- **广告订单金额允许为负**（2026-10-13 业务确认）：web `order/create.vue` 的 `totalAmount` 已去掉 `:min="0"`；mobile 表单本就无 min 限制。自动计算 `rebateBase = Math.max(total - noRebate, 0)` 已对负数兜底（负总额→返点算 0、应收=总额，不会算崩）；`fmtAmount` 负数正常显示 `-x.xx`。比例/天数/预收比例等语义字段仍保持 ≥0
 - 已交付：工作台 + 订单列表/详情 + 审批中心 + 9 列表页 + 9 通用详情页 + 各模块新建/编辑 + 附件预览 + 全列表筛选（订单原生，其余复用 `AdListFilter`）；审批中心仅「待审批 + 类型筛选」；报表/操作日志用户明确不做
 - 合同列表**双 tab**（合同列表/已作废，对齐 web deleted tab）：`getAdContractDeletedPage`/`getAdContractDeletedDetail`（mobile barrel 需自行导出）；`van-tabs` 只当数据源切换器（搜索+列表在 tabs 外共享），切换后必须 `await nextTick()` 再 `loadList(true)`（`load-list-api` 是 prop，同步调用会打到旧接口）；已作废进入详情带 `deleted=1` → 只读（隐藏编辑/流程动作/上传入口，标题挂「已作废」tag）。locale 命名 `advertising.contract.tab.voided`（web 叫「已删除」）
 - **UI 主题基线**（`assets/style/theme.less`）：按钮 8px 圆角/40px 高/字重 500，实心 primary 带轻投影，`:active` 轻微缩放；搜索框 8px 圆角。改按钮外观优先在这里统一改，别逐页写样式。工作台（`workbench/index.vue`）无顶部标题栏，问候区渐变 + 统计卡 + **快捷入口图标宫格** + 待办彩色图标方格（对齐 web 卡片风格）

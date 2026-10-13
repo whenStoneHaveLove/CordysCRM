@@ -11,7 +11,8 @@ const userMap = ref<Map<string, string>>(new Map());
 
 async function fetchUserMap(): Promise<Map<string, string>> {
   try {
-    const list = (await getUserOptions()) as unknown as Array<{ id: string | number; name?: string }>;
+    // includeDisabled=true：用户被停用后，历史单据仍需展示其姓名（否则名称会回退成裸 ID）
+    const list = (await getUserOptions({ includeDisabled: true })) as unknown as Array<{ id: string | number; name?: string }>;
     const map = new Map<string, string>();
     (list || []).forEach((u) => {
       if (u.id != null) map.set(String(u.id), u.name || String(u.id));

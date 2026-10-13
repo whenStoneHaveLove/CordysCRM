@@ -252,6 +252,10 @@ export interface AdOrderInfo {
   currency?: string;
   createTime?: number;
   updateTime?: number;
+  /** 创建人（BaseModel 审计字段，后端详情返回） */
+  createUser?: string;
+  /** 修改人（BaseModel 审计字段，后端详情返回） */
+  updateUser?: string;
 }
 
 /** 下游客户付款返点明细（详情/保存通用） */

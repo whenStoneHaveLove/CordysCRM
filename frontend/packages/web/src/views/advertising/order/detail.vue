@@ -195,6 +195,14 @@
           </n-descriptions>
         </template>
 
+        <n-divider title-placement="left">审计信息</n-divider>
+        <n-descriptions label-placement="left" :column="3" bordered size="small">
+          <n-descriptions-item label="创建人">{{ getUserName(detail.order.createUser) }}</n-descriptions-item>
+          <n-descriptions-item label="创建时间">{{ fmtDateTime(detail.order.createTime) }}</n-descriptions-item>
+          <n-descriptions-item label="修改人">{{ getUserName(detail.order.updateUser) }}</n-descriptions-item>
+          <n-descriptions-item label="修改时间">{{ fmtDateTime(detail.order.updateTime) }}</n-descriptions-item>
+        </n-descriptions>
+
         <n-divider title-placement="left">{{ t('advertising.order.detail.tab.attachment') }}</n-divider>
 
         <!-- 上传区域 -->

@@ -234,6 +234,7 @@
     useAttachmentPreview,
   } from '@/views/advertising/attachment';
   import { fmtAmount, fmtDate, fmtDateTime, getAdOperationLogActionKey, getAdOrderStatusTagStyle } from '@/views/advertising/utils';
+  import { getUserName, loadUserMap } from '@/views/advertising/useUserMap';
 
   type ModalType = 'approve' | 'reject' | 'void' | 'forceArchive' | '';
 
@@ -373,6 +374,8 @@
       build(t('advertising.order.detail.other'), [
         [t('advertising.order.creator'), queryName('creatorName')],
         [t('advertising.order.createTime'), fmtDateTime(order.createTime)],
+        [t('advertising.field.updateUser'), getUserName(order.updateUser)],
+        [t('advertising.field.updateTime'), fmtDateTime(order.updateTime)],
         [t('advertising.order.remark'), order.remark],
       ]),
     ];
@@ -450,7 +453,11 @@
     if (!orderId.value) return;
     loading.value = true;
     try {
-      const [detailRes] = await Promise.all([getAdOrderDetail(orderId.value), loadIndustryDict()]);
+      const [detailRes] = await Promise.all([
+        getAdOrderDetail(orderId.value),
+        loadIndustryDict(),
+        loadUserMap(),
+      ]);
       detail.value = detailRes;
     } finally {
       loading.value = false;

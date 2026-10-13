@@ -101,7 +101,7 @@
             </n-divider>
             <n-grid :cols="2" :x-gap="16">
               <n-form-item-gi :span="1" :label="t('advertising.order.form.totalAmount')" path="totalAmount">
-                <n-input-number v-model:value="form.totalAmount" :min="0" :precision="2" style="width: 100%" />
+                <n-input-number v-model:value="form.totalAmount" :precision="2" style="width: 100%" />
               </n-form-item-gi>
               <n-form-item-gi :span="1" :label="t('advertising.order.form.noRebateAmount')">
                 <n-input-number v-model:value="form.noRebateAmount" :min="0" :precision="2" style="width: 100%" />
@@ -1011,8 +1011,8 @@
 
   /** 业务级校验（仅提交时校验） */
   function validateBusiness(): boolean {
-    if (!form.totalAmount || form.totalAmount <= 0) {
-      message.warning(`${t('advertising.order.form.totalAmount')} 需大于 0`);
+    if (form.totalAmount === undefined || form.totalAmount === null ) {
+      message.warning(`${t('advertising.order.form.totalAmount')} 为空`);
       return false;
     }
     if (form.orderType === 10 && !form.contractId) {
