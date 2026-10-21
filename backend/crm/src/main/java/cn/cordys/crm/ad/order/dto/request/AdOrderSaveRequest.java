@@ -86,7 +86,7 @@ public class AdOrderSaveRequest {
     @Schema(description = "预收固定金额(mode=20时填)")
     private BigDecimal receiptPrepayAmount;
 
-    @Schema(description = "预收截止日")
+    @Schema(description = "收款截止日期")
     private Date receiptPrepayDeadline;
 
     @Schema(description = "账期天数(账期时必填)")

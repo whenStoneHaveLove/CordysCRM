@@ -83,6 +83,24 @@
           <n-descriptions-item label="收款方式">{{
             getAdReceiptMethodLabel(detail.order.receiptMethod)
           }}</n-descriptions-item>
+          <template v-if="detail.order.receiptMethod === 20">
+            <n-descriptions-item label="账期天数">{{
+              detail.order.receiptAccountPeriodDays != null ? `${detail.order.receiptAccountPeriodDays}天` : '-'
+            }}</n-descriptions-item>
+            <n-descriptions-item label="收款截止日期">{{ receiptDeadlineDate }}</n-descriptions-item>
+          </template>
+          <template v-else-if="detail.order.receiptMethod === 10">
+            <n-descriptions-item label="预收模式">{{
+              getAdModeLabel(detail.order.receiptPrepayMode)
+            }}</n-descriptions-item>
+            <n-descriptions-item v-if="detail.order.receiptPrepayMode === 10" label="预收比例%">{{
+              detail.order.receiptPrepayRatio != null ? `${detail.order.receiptPrepayRatio}%` : '-'
+            }}</n-descriptions-item>
+            <n-descriptions-item v-if="detail.order.receiptPrepayMode === 20" label="预收金额">{{
+              fmtAmount(detail.order.receiptPrepayAmount)
+            }}</n-descriptions-item>
+            <n-descriptions-item label="收款截止日期">{{ receiptDeadlineDate }}</n-descriptions-item>
+          </template>
           <n-descriptions-item label="付款方式">{{
             getAdPaymentMethodLabel(detail.order.paymentMethod)
           }}</n-descriptions-item>
@@ -421,6 +439,7 @@
     AdPaymentMethodOptions,
     AdPostpayTriggerOptions,
     AdReceiptMethodOptions,
+    getAdModeLabel,
     getAdOrderChangeStatusLabel,
     getAdOrderStatusLabel,
     getAdOrderTypeLabel,
@@ -467,6 +486,23 @@
   const loading = ref(false);
   const uploading = ref(false);
   const detail = ref<AdOrderDetail | null>(null);
+
+  /** 收款截止日期：账期=投放结束+账期天数；预收=收款截止日期；其余为空。 */
+  const receiptDeadlineDate = computed(() => {
+    const o = detail.value?.order;
+    if (!o) return '-';
+    if (o.receiptMethod === 20) {
+      if (o.deliveryEndDate == null || o.receiptAccountPeriodDays == null) return '-';
+      const d = new Date(o.deliveryEndDate as number | string);
+      if (Number.isNaN(d.getTime())) return '-';
+      d.setDate(d.getDate() + o.receiptAccountPeriodDays);
+      return fmtDate(d.getTime());
+    }
+    if (o.receiptMethod === 10) {
+      return fmtDate(o.receiptPrepayDeadline);
+    }
+    return '-';
+  });
 
   const mediaPayableTotal = computed(() => {
     return (detail.value?.downstreamMediaPayables || []).reduce((sum, p) => sum + Number(p.payableAmount || 0), 0);

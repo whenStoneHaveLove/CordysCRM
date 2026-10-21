@@ -216,7 +216,7 @@ public class AdOrderService {
         public static final String RECEIPT_PREPAY_RATIO = "receiptPrepayRatio";
         /** 预收金额 */
         public static final String RECEIPT_PREPAY_AMOUNT = "receiptPrepayAmount";
-        /** 预收截止日 */
+        /** 收款截止日期 */
         public static final String RECEIPT_PREPAY_DEADLINE = "receiptPrepayDeadline";
         /** 关联合同 */
         public static final String CONTRACT_ID = "contractId";

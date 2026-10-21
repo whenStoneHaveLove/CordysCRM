@@ -403,6 +403,29 @@
     }
   }
 
+  /** 账期列文本：仅账期模式展示「N天」，预收/未知为空。 */
+  function accountPeriodText(row: AdOrderListItem): string {
+    if (row.receiptMethod === 20 && row.receiptAccountPeriodDays != null) {
+      return `${row.receiptAccountPeriodDays}天`;
+    }
+    return '-';
+  }
+
+  /** 推算收款截止日期：账期=投放结束+账期天数；预收=收款截止日期；其余为空。 */
+  function receiptDeadlineDateOf(row: AdOrderListItem): string {
+    if (row.receiptMethod === 20) {
+      if (row.deliveryEndDate == null || row.receiptAccountPeriodDays == null) return '-';
+      const d = new Date(row.deliveryEndDate as number | string);
+      if (Number.isNaN(d.getTime())) return '-';
+      d.setDate(d.getDate() + row.receiptAccountPeriodDays);
+      return fmtDate(d.getTime());
+    }
+    if (row.receiptMethod === 10) {
+      return fmtDate(row.receiptPrepayDeadline);
+    }
+    return '-';
+  }
+
   // 全量列定义：showInTable=false 表示默认隐藏，columnSelectorDisabled=true 表示锁定不可隐藏
   const allColumns: AdOrderTableColumn[] = [
     {
@@ -548,6 +571,20 @@
       width: 100,
       showInTable: false,
       render: (row) => h('span', getAdPaymentMethodLabel(row.paymentMethod)),
+    },
+    {
+      key: 'receiptAccountPeriodDays',
+      title: t('advertising.order.column.accountPeriod'),
+      width: 100,
+      showInTable: true,
+      render: (row) => h('span', accountPeriodText(row)),
+    },
+    {
+      key: 'receiptDeadlineDate',
+      title: t('advertising.order.column.receiptDeadlineDate'),
+      width: 130,
+      showInTable: true,
+      render: (row) => h('span', receiptDeadlineDateOf(row)),
     },
     {
       key: 'deliveryStartDate',

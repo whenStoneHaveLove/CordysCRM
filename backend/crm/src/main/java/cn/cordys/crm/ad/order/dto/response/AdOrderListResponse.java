@@ -82,6 +82,12 @@ public class AdOrderListResponse {
     @Schema(description = "收款方式标签")
     private String receiptMethodLabel;
 
+    @Schema(description = "账期天数")
+    private Integer receiptAccountPeriodDays;
+
+    @Schema(description = "收款截止日期")
+    private Date receiptPrepayDeadline;
+
     @Schema(description = "付款方式:10预付/20后付")
     private Integer paymentMethod;
 

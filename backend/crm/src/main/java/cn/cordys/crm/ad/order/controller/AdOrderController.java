@@ -40,6 +40,7 @@ import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -243,7 +244,7 @@ public class AdOrderController {
             "orderNo", "agentOrderNo", "orderName", "upstreamAgentName", "creatorName", "customerName", "orderType", "status",
             "totalAmount", "receivableAmount", "mediaPayableAmount", "rebateAmount",
             "receivableRebateRatio", "payableRebateRatio",
-            "receiptMethod", "paymentMethod", "deliveryStartDate", "deliveryEndDate", "createTime",
+            "receiptMethod", "receiptAccountPeriodDays", "receiptDeadlineDate", "paymentMethod", "deliveryStartDate", "deliveryEndDate", "createTime",
             "receiptDone", "paymentDone", "missingContract"
     );
 
@@ -320,6 +321,26 @@ public class AdOrderController {
         HEAD_VALUE_MAPPER.put("receiptMethod", r -> {
             if (r.getReceiptMethod() == null) return "";
             return ReceiptMethod.labelOf(r.getReceiptMethod());
+        });
+        HEAD_VALUE_MAPPER.put("receiptAccountPeriodDays", r -> {
+            if (r.getReceiptAccountPeriodDays() == null) return "";
+            return r.getReceiptAccountPeriodDays() + "天";
+        });
+        // 收款截止日期：账期模式 = 投放结束 + 账期天数；预收模式 = 收款截止日期；其余为空
+        HEAD_VALUE_MAPPER.put("receiptDeadlineDate", r -> {
+            if (r.getReceiptMethod() == null) return "";
+            if (r.getReceiptMethod() == 20) {
+                if (r.getDeliveryEndDate() == null || r.getReceiptAccountPeriodDays() == null) return "";
+                Calendar c = Calendar.getInstance();
+                c.setTime(r.getDeliveryEndDate());
+                c.add(Calendar.DAY_OF_MONTH, r.getReceiptAccountPeriodDays());
+                return new SimpleDateFormat("yyyy-MM-dd").format(c.getTime());
+            }
+            if (r.getReceiptMethod() == 10) {
+                if (r.getReceiptPrepayDeadline() == null) return "";
+                return new SimpleDateFormat("yyyy-MM-dd").format(r.getReceiptPrepayDeadline());
+            }
+            return "";
         });
         HEAD_VALUE_MAPPER.put("paymentMethod", r -> {
             if (r.getPaymentMethod() == null) return "";

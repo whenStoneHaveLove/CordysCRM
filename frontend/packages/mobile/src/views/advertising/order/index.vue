@@ -58,6 +58,16 @@
                 </div>
               </div>
             </div>
+            <div
+              v-if="item.receiptMethod"
+              class="mt-[6px] flex flex-wrap items-center gap-x-[8px] text-[12px] text-[var(--text-n3)]"
+            >
+              <span v-if="item.receiptMethod === 20"
+                >账期
+                {{ item.receiptAccountPeriodDays != null ? item.receiptAccountPeriodDays + '天' : '-' }}</span
+              >
+              <span>收款截止日期 {{ receiptDeadlineOf(item) }}</span>
+            </div>
             <div class="mt-[10px] flex flex-wrap items-center gap-[6px]">
               <CrmTag
                 :tag="item.receiptDone === 1 ? t('advertising.order.received') : t('advertising.order.notReceived')"
@@ -216,6 +226,21 @@
     if (!deliveryRange.value) return t('advertising.order.unlimited');
     return `${fmtDate(deliveryRange.value[0])} ~ ${fmtDate(deliveryRange.value[1])}`;
   });
+
+  /** 列表卡片收款截止日期：账期=投放结束+账期天数；预收=预收截止日；其余为空。 */
+  function receiptDeadlineOf(item: Record<string, any>): string {
+    if (item.receiptMethod === 20) {
+      if (item.deliveryEndDate == null || item.receiptAccountPeriodDays == null) return '-';
+      const d = new Date(item.deliveryEndDate as number | string);
+      if (Number.isNaN(d.getTime())) return '-';
+      d.setDate(d.getDate() + item.receiptAccountPeriodDays);
+      return fmtDate(d.getTime());
+    }
+    if (item.receiptMethod === 10) {
+      return fmtDate(item.receiptPrepayDeadline);
+    }
+    return '-';
+  }
 
   const pickerActions = computed(() => {
     const all: { name: string; value: number | null } = { name: t('advertising.order.all'), value: null };

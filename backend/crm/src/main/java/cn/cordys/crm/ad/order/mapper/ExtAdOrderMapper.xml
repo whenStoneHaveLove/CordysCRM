@@ -28,6 +28,8 @@
             o.order_income_amount AS orderIncomeAmount,
             o.rebate_amount AS rebateAmount,
             o.receipt_method AS receiptMethod,
+            o.receipt_account_period_days AS receiptAccountPeriodDays,
+            o.receipt_prepay_deadline AS receiptPrepayDeadline,
             o.payment_method AS paymentMethod,
             o.delivery_start_date AS deliveryStartDate,
             o.delivery_end_date AS deliveryEndDate,

@@ -226,6 +226,10 @@ export function getAdReceiptMethodLabel(value?: number | null): string {
   if (value == null) return '-';
   return AdReceiptMethodLabel[value] ?? String(value);
 }
+export function getAdModeLabel(value?: number | null): string {
+  if (value == null) return '-';
+  return AdModeLabel[value] ?? String(value);
+}
 export function getAdPaymentMethodLabel(value?: number | null): string {
   if (value == null) return '-';
   return AdPaymentMethodLabel[value] ?? String(value);
@@ -455,7 +459,7 @@ export const AD_ORDER_CHANGE_FIELD_META: AdChangeFieldMeta[] = [
   { field: 'receiptMethod', label: '收款方式', type: 'number', control: 'enum-receiptMethod' },
   { field: 'receiptPrepayMode', label: '预收模式', type: 'number', control: 'enum-prepayMode' },
   { field: 'receiptPrepayRatio', label: '预收比例%', type: 'number' },
-  { field: 'receiptPrepayDeadline', label: '预收截止日', type: 'date' },
+  { field: 'receiptPrepayDeadline', label: '收款截止日期', type: 'date' },
   { field: 'receiptAccountPeriodDays', label: '账期天数', type: 'number' },
   { field: 'deliveryStartDate', label: '投放起始日', type: 'date' },
   { field: 'deliveryEndDate', label: '投放结束日', type: 'date' },

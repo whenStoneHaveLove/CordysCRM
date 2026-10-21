@@ -119,6 +119,8 @@ export interface AdOrderListItem {
   payableRebateRatio?: number;
   receiptMethod?: number;
   paymentMethod?: number;
+  receiptAccountPeriodDays?: number | null;
+  receiptPrepayDeadline?: number | string | null;
   deliveryStartDate?: number | string | null;
   deliveryEndDate?: number | string | null;
   creatorId?: string;

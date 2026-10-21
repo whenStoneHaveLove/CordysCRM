@@ -211,9 +211,10 @@
     getAdOrderTypeLabel,
     getAdPaymentMethodLabel,
     getAdReceiptMethodLabel,
+    getAdModeLabel,
   } from '@lib/shared/enums/advertisingEnum';
   import { useI18n } from '@lib/shared/hooks/useI18n';
-  import type { AdOrderDetail } from '@lib/shared/models/advertising';
+  import type { AdOrderDetail, AdOrderInfo } from '@lib/shared/models/advertising';
 
   import CrmTag from '@/components/pure/crm-tag/index.vue';
   import {
@@ -304,6 +305,18 @@
     return industryLabelMap.value[key] || key;
   }
 
+  /** 收款截止日期：账期=投放结束+账期天数；预收由 receiptPrepayDeadline 单独展示；其余为空。 */
+  function receiptDeadlineDateOf(order: AdOrderInfo): string {
+    if (order.receiptMethod === 20) {
+      if (order.deliveryEndDate == null || order.receiptAccountPeriodDays == null) return '-';
+      const d = new Date(order.deliveryEndDate as number | string);
+      if (Number.isNaN(d.getTime())) return '-';
+      d.setDate(d.getDate() + order.receiptAccountPeriodDays);
+      return fmtDate(d.getTime());
+    }
+    return '-';
+  }
+
   const sections = computed(() => {
     const order = detail.value?.order;
     if (!order)
@@ -321,7 +334,9 @@
       [t('advertising.order.receiptMethod'), getAdReceiptMethodLabel(order.receiptMethod)],
     ];
     if (order.receiptMethod === 10) {
+      // 预收：预收方式 + 比例/金额 + 收款截止日期(=预收截止日)
       receiptRows.push(
+        [t('advertising.order.receiptPrepayMode'), getAdModeLabel(order.receiptPrepayMode)],
         [
           t('advertising.order.receiptPrepayRatio'),
           order.receiptPrepayRatio != null ? `${order.receiptPrepayRatio}%` : '-',
@@ -330,7 +345,14 @@
         [t('advertising.order.receiptPrepayDeadline'), fmtDate(order.receiptPrepayDeadline)]
       );
     } else if (order.receiptMethod === 20) {
-      receiptRows.push([t('advertising.order.receiptAccountPeriodDays'), order.receiptAccountPeriodDays]);
+      // 账期：账期天数 + 收款截止日期(投放结束+账期天数)
+      receiptRows.push(
+        [
+          t('advertising.order.receiptAccountPeriodDays'),
+          order.receiptAccountPeriodDays != null ? `${order.receiptAccountPeriodDays}天` : '-',
+        ],
+        [t('advertising.order.receiptDeadlineDate'), receiptDeadlineDateOf(order)]
+      );
     }
     receiptRows.push([t('advertising.order.receivedAmount'), fmtAmount(order.receivedAmount)]);
 

@@ -108,7 +108,7 @@ public class AdOrder extends BaseModel {
     @Schema(description = "预收金额(基数=应收,L-11)")
     private BigDecimal receiptPrepayAmount;
 
-    @Schema(description = "预收截止日")
+    @Schema(description = "收款截止日期")
     private Date receiptPrepayDeadline;
 
     @Schema(description = "账期天数(账期时必填)")

@@ -23,7 +23,7 @@
   import ComingSoon from '@/views/base/coming-soon/index.vue';
 
   // 上线开关：true=展示「敬请期待」占位页（暂不对外）；上线时改为 false 即可，无需改动其它代码
-  const COMING_SOON = true;
+  const COMING_SOON = false;
 
   const router = useRouter();
   const userStore = useUserStore();
