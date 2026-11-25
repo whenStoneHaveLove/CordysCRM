@@ -30,14 +30,26 @@ public class AdPayoutListResponse {
     @Schema(description = "订单名称")
     private String orderName;
 
+    @Schema(description = "订单编号")
+    private String orderNo;
+
     @Schema(description = "下游客户名称(多个逗号分割)")
     private String mediaNames;
 
     @Schema(description = "付款金额")
     private BigDecimal amount;
 
-    @Schema(description = "付款时间")
+    @Schema(description = "业务录入的付款日期")
     private Date paymentTime;
+
+    @Schema(description = "付款人id")
+    private String payUser;
+
+    @Schema(description = "付款时间(付款操作时间戳)")
+    private Long payTime;
+
+    @Schema(description = "审核人id")
+    private String approveUser;
 
     @Schema(description = "类型:10普通付款/20坏账")
     private Integer type;

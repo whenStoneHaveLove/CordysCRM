@@ -1162,6 +1162,13 @@
       width: 110,
       render: (row) => h('span', row.billTypeLabel || getAdPayoutBillTypeLabel(row.billType)),
     },
+    {
+      key: 'orderNo',
+      title: '订单编号',
+      minWidth: 150,
+      ellipsis: { tooltip: true },
+      render: (row) => h('span', row.orderNo || '-'),
+    },
     { key: 'orderName', title: '关联订单', minWidth: 160, ellipsis: { tooltip: true } },
     {
       key: 'mediaNames',
@@ -1171,8 +1178,11 @@
       render: (row) => h('span', row.mediaNames || '-'),
     },
     { key: 'amount', title: '付款金额', width: 120, render: (row) => h('span', `¥${row.amount ?? 0}`) },
-    { key: 'paymentTime', title: '付款时间', width: 110, render: (row) => h('span', fmtDate(row.paymentTime)) },
+    { key: 'createTime', title: '创建时间', width: 110, render: (row) => h('span', fmtDate(row.createTime)) },
+    { key: 'payTime', title: '付款时间', width: 110, render: (row) => h('span', fmtDate(row.payTime)) },
+    { key: 'payUser', title: '付款人', width: 110, render: (row) => h('span', getUserName(row.payUser)) },
     { key: 'type', title: '类型', width: 100, render: (row) => h('span', getAdPayoutTypeLabel(row.type)) },
+    { key: 'approveUser', title: '审核人', width: 110, render: (row) => h('span', getUserName(row.approveUser)) },
     {
       key: 'status',
       title: '状态',

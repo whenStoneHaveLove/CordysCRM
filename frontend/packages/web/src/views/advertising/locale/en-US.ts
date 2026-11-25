@@ -214,6 +214,7 @@ export default {
   'advertising.common.received': 'Received',
   'advertising.common.pendingReceipt': 'Unreceived',
   'advertising.common.paid': 'Paid',
+  'advertising.common.partialPaid': 'Partially Paid',
   'advertising.common.pendingPayment': 'Unpaid',
   'advertising.common.unreceived': 'Unreceived',
   'advertising.common.unpaid': 'Unpaid',

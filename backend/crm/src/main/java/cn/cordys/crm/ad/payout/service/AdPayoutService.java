@@ -5,6 +5,7 @@ import cn.cordys.common.pager.PageUtils;
 import cn.cordys.common.pager.PagerWithOption;
 import cn.cordys.common.uid.IDGenerator;
 import cn.cordys.crm.ad.common.annotation.OperationLog;
+import cn.cordys.crm.ad.common.constants.MediaPaymentStatus;
 import cn.cordys.crm.ad.contract.domain.AdContract;
 import cn.cordys.crm.ad.contract.dto.response.AdContractBriefResponse;
 import cn.cordys.crm.ad.contract.mapper.ExtAdContractMapper;
@@ -86,7 +87,6 @@ public class AdPayoutService {
     @OperationLog(module = "AD_PAYOUT", action = "CREATE", targetId = "")
     public AdPayout create(AdPayoutSaveRequest request, String userId, String orgId) {
         validate(request);
-        assertNoExistingPayout(request);
 
         AdPayout p = new AdPayout();
         p.setId(IDGenerator.nextStr());
@@ -210,8 +210,13 @@ public class AdPayoutService {
             if (order != null) {
                 BigDecimal added = p.getAmount() == null ? BigDecimal.ZERO : p.getAmount();
                 BigDecimal current = order.getMediaPaidAmount() == null ? BigDecimal.ZERO : order.getMediaPaidAmount();
-                order.setMediaPaidAmount(current.add(added));
-                order.setPaymentDone(1);
+                BigDecimal totalPaid = current.add(added);
+                order.setMediaPaidAmount(totalPaid);
+                // 按「累计已付 vs 实际应付(返点后)」重算付款进度：部分支付显示部分支付，全额才标记已支付
+                BigDecimal payable = order.getActualMediaPayableAmount() == null ? BigDecimal.ZERO : order.getActualMediaPayableAmount();
+                int progress = MediaPaymentStatus.compute(totalPaid, payable);
+                order.setMediaPaymentStatus(progress);
+                order.setPaymentDone(progress == MediaPaymentStatus.PAID.getCode() ? 1 : 0);
                 order.setUpdateUser(userId);
                 order.setUpdateTime(now);
                 extAdOrderMapper.update(order);
@@ -373,7 +378,7 @@ public class AdPayoutService {
         if (order == null) {
             throw new GenericException("订单不存在");
         }
-        BigDecimal payable = order.getMediaPayableAmount() == null ? BigDecimal.ZERO : order.getMediaPayableAmount();
+        BigDecimal payable = order.getActualMediaPayableAmount() == null ? BigDecimal.ZERO : order.getActualMediaPayableAmount();
         BigDecimal paid = order.getMediaPaidAmount() == null ? BigDecimal.ZERO : order.getMediaPaidAmount();
         return payable.subtract(paid);
     }
@@ -483,17 +488,6 @@ public class AdPayoutService {
         }
         if (d.getAccountId() == null || d.getAccountId().isBlank()) {
             throw new GenericException("非订单类型的付款单必须选择收款账户");
-        }
-    }
-
-    /** 仅订单类型校验「一个订单只允许一个付款单」。 */
-    private void assertNoExistingPayout(AdPayoutSaveRequest request) {
-        if (!PayoutBillType.ofOrDefault(request.getBillType()).isOrder()) {
-            return;
-        }
-        AdPayout existing = extAdPayoutMapper.selectByOrderId(request.getOrderId());
-        if (existing != null) {
-            throw new GenericException("该订单已存在付款单，一个订单仅允许一个付款单");
         }
     }
 

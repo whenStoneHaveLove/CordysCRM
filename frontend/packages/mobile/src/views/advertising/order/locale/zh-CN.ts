@@ -20,6 +20,7 @@ export default {
   'advertising.order.received': '已收款',
   'advertising.order.notReceived': '未收款',
   'advertising.order.paid': '已支付',
+  'advertising.order.partialPaid': '部分支付',
   'advertising.order.notPaid': '未支付',
   'advertising.order.submitted': '已提交',
   'advertising.order.notSubmitted': '未提交',

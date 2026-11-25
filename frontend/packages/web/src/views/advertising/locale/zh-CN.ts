@@ -220,6 +220,7 @@ export default {
   'advertising.common.received': '已收款',
   'advertising.common.pendingReceipt': '未收款',
   'advertising.common.paid': '已支付',
+  'advertising.common.partialPaid': '部分支付',
   'advertising.common.pendingPayment': '未支付',
   'advertising.common.unreceived': '未收款',
   'advertising.common.unpaid': '未支付',

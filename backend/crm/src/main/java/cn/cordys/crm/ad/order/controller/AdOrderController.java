@@ -363,8 +363,12 @@ public class AdOrderController {
             return r.getReceiptDone() == 1 ? "已收款" : "未收款";
         });
         HEAD_VALUE_MAPPER.put("paymentDone", r -> {
-            if (r.getPaymentDone() == null) return "";
-            return r.getPaymentDone() == 1 ? "已支付" : "未支付";
+            // 付款状态三态：优先付款进度(0未付/10部分付/20已付)，兼容旧 paymentDone(0/1)
+            Integer progress = r.getMediaPaymentStatus();
+            int code = progress != null ? progress : (r.getPaymentDone() != null && r.getPaymentDone() == 1 ? 20 : 0);
+            if (code == 20) return "已支付";
+            if (code == 10) return "部分支付";
+            return "未支付";
         });
         HEAD_VALUE_MAPPER.put("missingContract", r -> {
             if (r.getMissingContract() == null) return "";

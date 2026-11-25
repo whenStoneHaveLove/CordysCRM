@@ -37,7 +37,7 @@ public interface ExtAdPayoutMediaOptionMapper {
                     ON p.id = pm.payment_id
                    AND p.deleted = 0
                 WHERE pm.deleted = 0
-                  AND p.status IN (0, 10, 20)
+                  AND p.status = 30
                 GROUP BY pm.order_downstream_media_id
             ) paid ON paid.order_downstream_media_id = odm.id
             WHERE odm.order_id = #{orderId}

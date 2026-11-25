@@ -115,6 +115,9 @@ public class AdOrderListResponse {
     @Schema(description = "付款状态:0待付/1已付")
     private Integer paymentDone;
 
+    @Schema(description = "付款进度:0未付/10部分付/20已付")
+    private Integer mediaPaymentStatus;
+
     @Schema(description = "缺合同标记:0否/1是（LEFT JOIN ad_order_contract 计数）")
     private Integer missingContract;
 

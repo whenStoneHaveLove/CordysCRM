@@ -426,6 +426,16 @@
     return '-';
   }
 
+  /** 付款状态三态：优先付款进度(0未付/10部分付/20已付)，兼容旧 paymentDone(0/1)。 */
+  function paymentStatusOf(row: AdOrderListItem): { type: 'success' | 'warning'; label: string } {
+    const progress = row.mediaPaymentStatus;
+    // 旧数据无进度字段时，用 paymentDone 回退：1→已付，其余→未付
+    const code = progress != null ? progress : row.paymentDone === 1 ? 20 : 0;
+    if (code === 20) return { type: 'success', label: t('advertising.common.paid') };
+    if (code === 10) return { type: 'warning', label: t('advertising.common.partialPaid') };
+    return { type: 'warning', label: t('advertising.common.unpaid') };
+  }
+
   // 全量列定义：showInTable=false 表示默认隐藏，columnSelectorDisabled=true 表示锁定不可隐藏
   const allColumns: AdOrderTableColumn[] = [
     {
@@ -631,14 +641,10 @@
       fixed: 'right' as const,
       showInTable: true,
       columnSelectorDisabled: true,
-      render: (row) =>
-        h(
-          NTag,
-          { type: row.paymentDone === 1 ? 'success' : 'warning' },
-          {
-            default: () => (row.paymentDone === 1 ? t('advertising.common.paid') : t('advertising.common.unpaid')),
-          }
-        ),
+      render: (row) => {
+        const status = paymentStatusOf(row);
+        return h(NTag, { type: status.type }, { default: () => status.label });
+      },
     },
     {
       key: 'missingContract',

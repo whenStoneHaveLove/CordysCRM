@@ -74,8 +74,8 @@
                 v-bind="getDoneTagStyle(item.receiptDone)"
               />
               <CrmTag
-                :tag="item.paymentDone === 1 ? t('advertising.order.paid') : t('advertising.order.notPaid')"
-                v-bind="getDoneTagStyle(item.paymentDone)"
+                :tag="paymentTagOf(item).tag"
+                v-bind="paymentTagOf(item).style"
               />
               <CrmTag
                 :tag="item.missingContract === 1 ? t('advertising.order.notSubmitted') : t('advertising.order.submitted')"
@@ -210,6 +210,19 @@
   function labelOf(options: { label: string; value: number }[], value: number | null): string {
     if (value === null || value === undefined) return t('advertising.order.all');
     return options.find((o) => o.value === value)?.label ?? t('advertising.order.all');
+  }
+
+  /** 付款状态三态：优先付款进度(0未付/10部分付/20已付)，兼容旧 paymentDone(0/1)。 */
+  function paymentTagOf(item: Record<string, any>): { tag: string; style: { bgColor: string; textColor: string } } {
+    const progress = item.mediaPaymentStatus;
+    const code = progress != null ? progress : item.paymentDone === 1 ? 20 : 0;
+    if (code === 20) {
+      return { tag: t('advertising.order.paid'), style: getDoneTagStyle(1) };
+    }
+    if (code === 10) {
+      return { tag: t('advertising.order.partialPaid'), style: { bgColor: 'rgba(255, 162, 0, 0.12)', textColor: '#FFA200' } };
+    }
+    return { tag: t('advertising.order.notPaid'), style: getDoneTagStyle(0) };
   }
 
   const statusText = computed(() => labelOf(AdOrderStatusOptions, searchForm.value.status));

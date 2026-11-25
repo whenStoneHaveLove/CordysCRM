@@ -128,6 +128,8 @@ export interface AdOrderListItem {
   missingContract?: number;
   receiptDone?: number;
   paymentDone?: number;
+  /** 付款进度:0未付/10部分付/20已付 */
+  mediaPaymentStatus?: number;
 }
 
 export interface AdOrderAttachment {
@@ -1206,8 +1208,12 @@ export interface AdPayoutInfo {
   billTypeLabel?: string;
   orderId?: string;
   orderName?: string;
+  orderNo?: string;
   amount?: number;
   paymentTime?: number | string | null;
+  payUser?: string;
+  payTime?: number;
+  approveUser?: string;
   type?: number;
   typeLabel?: string;
   status?: number;
