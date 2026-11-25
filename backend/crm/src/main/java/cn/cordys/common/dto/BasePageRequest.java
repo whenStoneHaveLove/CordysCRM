@@ -22,10 +22,10 @@ public class BasePageRequest extends BaseCondition {
     private int current;
 
     /**
-     * 每页显示条数，范围为 1 到 500
+     * 每页显示条数，范围为 1 到 3000
      */
     @Min(value = 1, message = "每页显示条数必须不小于1")
-    @Max(value = 500, message = "每页显示条数不能大于500")
+    @Max(value = 3000, message = "每页显示条数不能大于3000")
     @Schema(description = "每页显示条数")
     private int pageSize;
 

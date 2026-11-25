@@ -287,7 +287,7 @@
     try {
       const res: any = await getAdDictPage({
         keyword: '',
-        pageSize: 200,
+        pageSize: 3000,
         current: 1,
         dictCode: 'industry',
       });

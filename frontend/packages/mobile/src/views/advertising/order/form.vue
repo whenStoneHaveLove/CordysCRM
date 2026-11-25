@@ -581,7 +581,7 @@
     for (const key of Object.keys(selectApis)) {
       try {
         const { api, text, value } = selectApis[key];
-        const res: any = await api({ keyword: '', pageSize: 200, current: 1 });
+        const res: any = await api({ keyword: '', pageSize: 3000, current: 1 });
         const list = res?.list || [];
         optionsMap.value[key] = list.map((i: any) => ({ text: text(i), value: value ? value(i) : i.id }));
       } catch {

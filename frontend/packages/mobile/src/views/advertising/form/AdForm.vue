@@ -200,7 +200,7 @@
     text?: (i: any) => string
   ) {
     try {
-      const res: any = await api({ keyword: '', pageSize: 200, current: 1 });
+      const res: any = await api({ keyword: '', pageSize: 3000, current: 1 });
       const list = res?.list || [];
       optionsMap.value[apiKey] = list.map((i: any) => ({
         text: text ? text(i) : (labelKey ? i[labelKey] : undefined) || i.id,

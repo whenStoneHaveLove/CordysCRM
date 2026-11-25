@@ -611,7 +611,7 @@
 
   async function loadDownstreamMediaNameMap() {
     try {
-      const res: any = await getAdDownstreamMediaPage({ current: 1, pageSize: 500 });
+      const res: any = await getAdDownstreamMediaPage({ current: 1, pageSize: 3000 });
       const map: Record<string, string> = {};
       (res?.list || []).forEach((it: any) => {
         map[String(it.id)] = it.resourceName || it.name || String(it.id);

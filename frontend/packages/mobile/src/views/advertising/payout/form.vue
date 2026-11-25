@@ -657,8 +657,8 @@
 
   onMounted(async () => {
     const [ord, media] = await Promise.all([
-      getAdOrderPage({ keyword: '', pageSize: 200, current: 1, statusList: [45, 50, 80] }),
-      getAdDownstreamMediaPage({ keyword: '', pageSize: 200, current: 1 }),
+      getAdOrderPage({ keyword: '', pageSize: 3000, current: 1, statusList: [45, 50, 80] }),
+      getAdDownstreamMediaPage({ keyword: '', pageSize: 3000, current: 1 }),
     ]);
     orders.value = ord?.list || ord?.records || [];
     mediaOptions.value = media?.list || media?.records || [];

@@ -683,10 +683,10 @@
 
   // 各下拉选项独立加载：单个接口失败只影响自己，不会像 Promise.all 那样一处报错整组清空
   function loadSelectOptions() {
-    getAdOrderPage({ keyword: '', pageSize: 200, current: 1, statusList: [45, 50, 80] })
+    getAdOrderPage({ keyword: '', pageSize: 3000, current: 1, statusList: [45, 50, 80] })
       .then((ord: any) => (orders.value = ord?.list || ord?.records || []))
       .catch(() => (orders.value = []));
-    getAdCustomerPage({ keyword: '', pageSize: 200, current: 1 })
+    getAdCustomerPage({ keyword: '', pageSize: 3000, current: 1 })
       .then((cust: any) =>
         (customerOptions.value = (cust?.list || cust?.records || []).map((i: any) => ({
           label: i.customerName || i.name || i.id,
@@ -694,7 +694,7 @@
         })))
       )
       .catch(() => (customerOptions.value = []));
-    getAdUpstreamAgentPage({ keyword: '', pageSize: 200, current: 1, status: 10 })
+    getAdUpstreamAgentPage({ keyword: '', pageSize: 3000, current: 1, status: 10 })
       .then((up: any) =>
         (upstreamOptions.value = (up?.list || up?.records || []).map((i: any) => ({
           label: i.resourceName || i.name || i.id,
@@ -702,7 +702,7 @@
         })))
       )
       .catch(() => (upstreamOptions.value = []));
-    getAdDictPage({ keyword: '', pageSize: 200, current: 1, dictCode: 'industry' })
+    getAdDictPage({ keyword: '', pageSize: 3000, current: 1, dictCode: 'industry' })
       .then((ind: any) =>
         (industryOptions.value = (ind?.list || ind?.records || []).map((i: any) => ({
           label: i.dictLabel || i.dictValue,
@@ -710,7 +710,7 @@
         })))
       )
       .catch(() => (industryOptions.value = []));
-    getAdDownstreamMediaPage({ keyword: '', pageSize: 200, current: 1 })
+    getAdDownstreamMediaPage({ keyword: '', pageSize: 3000, current: 1 })
       .then((down: any) => (downstreamMedia.value = down?.list || down?.records || []))
       .catch(() => (downstreamMedia.value = []));
   }

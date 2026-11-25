@@ -294,7 +294,7 @@
     try {
       const [beRes, orderRes] = await Promise.all([
         getAdBusinessEntityPage({ ...AD_SELECT_PAGE_PARAMS }),
-        getAdOrderPage({ current: 1, pageSize: 1000 }),
+        getAdOrderPage({ ...AD_SELECT_PAGE_PARAMS }),
       ]);
       businessEntityOptions.value = (beRes.list || []).map((it) => ({
         label: it.name || it.id,

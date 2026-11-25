@@ -229,7 +229,7 @@
   }
 
   onMounted(async () => {
-    const dict: any = await getAdDictPage({ keyword: '', pageSize: 200, current: 1, dictCode: 'media_type' });
+    const dict: any = await getAdDictPage({ keyword: '', pageSize: 3000, current: 1, dictCode: 'media_type' });
     mediaTypeOptions.value = (dict?.list || []).map((i: any) => ({ label: i.dictLabel || i.dictValue, value: i.dictValue }));
     if (isEdit.value) {
       const d: any = await getAdDownstreamMediaDetail(editId.value);

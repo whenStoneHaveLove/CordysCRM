@@ -191,7 +191,7 @@ async function loadNameMap(
   nameKeys: string[]
 ): Promise<void> {
   try {
-    const res: any = await api({ current: 1, pageSize: 500 });
+    const res: any = await api({ current: 1, pageSize: 3000 });
     const map: Record<string, string> = {};
     (res?.list || []).forEach((it: any) => {
       map[String(it.id)] = nameKeys.map((k) => it[k]).find((v) => v != null && v !== '') || String(it.id);
@@ -204,7 +204,7 @@ async function loadNameMap(
 
 async function loadIndustryMap(): Promise<void> {
   try {
-    const res: any = await getAdDictPage({ current: 1, pageSize: 500, dictCode: 'industry' });
+    const res: any = await getAdDictPage({ current: 1, pageSize: 3000, dictCode: 'industry' });
     const map: Record<string, string> = {};
     (res?.list || []).forEach((it: any) => {
       map[String(it.dictValue ?? it.id)] = it.dictLabel || it.dictValue || String(it.id);

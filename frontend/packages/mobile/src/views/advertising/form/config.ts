@@ -125,7 +125,7 @@ export const AD_FORM_CONFIG: Record<string, AdFormConfig> = {
     titleEdit: 'advertising.customer.form.title.edit',
     selectApis: {
       industry: {
-        api: () => getAdDictPage({ keyword: '', pageSize: 200, current: 1, dictCode: 'industry' }),
+        api: () => getAdDictPage({ keyword: '', pageSize: 3000, current: 1, dictCode: 'industry' }),
         labelKey: 'dictLabel',
         valueKey: 'dictValue',
         text: (i) => i.dictLabel || i.dictValue,
@@ -458,7 +458,7 @@ export const AD_FORM_CONFIG: Record<string, AdFormConfig> = {
     titleEdit: 'advertising.receipt.form.title.edit',
     selectApis: {
       orderId: {
-        api: () => getAdOrderPage({ keyword: '', pageSize: 200, current: 1, statusList: [45, 50, 80] }),
+        api: () => getAdOrderPage({ keyword: '', pageSize: 3000, current: 1, statusList: [45, 50, 80] }),
         text: (i) => [i.orderNo, i.orderName].filter(Boolean).join(' ') || i.id,
       },
     },
@@ -527,8 +527,8 @@ export const AD_FORM_CONFIG: Record<string, AdFormConfig> = {
       contractId: {
         api: () =>
           Promise.all([
-            getAdContractPage({ keyword: '', pageSize: 200, current: 1, status: 10, sealStatus: 0 }),
-            getAdContractPage({ keyword: '', pageSize: 200, current: 1, status: 10, sealStatus: 30 }),
+            getAdContractPage({ keyword: '', pageSize: 3000, current: 1, status: 10, sealStatus: 0 }),
+            getAdContractPage({ keyword: '', pageSize: 3000, current: 1, status: 10, sealStatus: 30 }),
           ]).then(([a, b]) => ({
             list: [...((a as any).list || (a as any).records || []), ...((b as any).list || (b as any).records || [])],
           })),
@@ -591,7 +591,7 @@ export const AD_FORM_CONFIG: Record<string, AdFormConfig> = {
     titleEdit: 'advertising.downstreamMedia.form.title.edit',
     selectApis: {
       mediaType: {
-        api: () => getAdDictPage({ keyword: '', pageSize: 200, current: 1, dictCode: 'media_type' }),
+        api: () => getAdDictPage({ keyword: '', pageSize: 3000, current: 1, dictCode: 'media_type' }),
         labelKey: 'dictLabel',
         valueKey: 'dictValue',
         text: (i) => i.dictLabel || i.dictValue,
