@@ -4,12 +4,17 @@ import {
   AdReportPaymentSummaryUrl,
   AdReportMonthlyTrendUrl,
   AdReportByCodeUrl,
+  AdReportDownstreamMediaPageUrl,
+  AdReportDownstreamMediaExportUrl,
 } from '@lib/shared/api/requrls/adReport';
 import type {
   AdReportOrderSummary,
   AdReportPaymentSummary,
   AdReportMonthlyTrendResult,
   AdReportItem,
+  AdDownstreamReportRequest,
+  AdDownstreamReportResponse,
+  AdDownstreamReportPageResult,
 } from '@lib/shared/models/advertising';
 
 export default function useAdReportApi(CDR: CordysAxios) {
@@ -33,10 +38,25 @@ export default function useAdReportApi(CDR: CordysAxios) {
     return CDR.get<AdReportItem>({ url: `${AdReportByCodeUrl}/${code}`, params });
   }
 
+  // 下游客户报表：分页明细
+  function getAdDownstreamReportPage(data: AdDownstreamReportRequest) {
+    return CDR.post<AdDownstreamReportPageResult>({ url: AdReportDownstreamMediaPageUrl, data }, { ignoreCancelToken: true });
+  }
+
+  // 下游客户报表：导出（返回原生响应以便读取 blob）
+  function exportAdDownstreamReport(data: AdDownstreamReportRequest) {
+    return CDR.post<any>(
+      { url: AdReportDownstreamMediaExportUrl, data, responseType: 'blob' },
+      { isReturnNativeResponse: true, isTransformResponse: false }
+    );
+  }
+
   return {
     getAdReportOrderSummary,
     getAdReportPaymentSummary,
     getAdReportMonthlyTrend,
     getAdReportByCode,
+    getAdDownstreamReportPage,
+    exportAdDownstreamReport,
   };
 }

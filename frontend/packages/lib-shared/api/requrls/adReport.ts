@@ -6,3 +6,5 @@ export const AdReportOrderSummaryUrl = '/api/ad/report/order-summary';
 export const AdReportPaymentSummaryUrl = '/api/ad/report/payment-summary';
 export const AdReportMonthlyTrendUrl = '/api/ad/report/monthly-trend';
 export const AdReportByCodeUrl = '/api/ad/report';
+export const AdReportDownstreamMediaPageUrl = '/api/ad/report/downstream-media/page';
+export const AdReportDownstreamMediaExportUrl = '/api/ad/report/downstream-media/export';

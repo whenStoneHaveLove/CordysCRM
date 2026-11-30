@@ -849,6 +849,37 @@ export interface AdReportItem {
   [key: string]: any;
 }
 
+/* ----------------------------- 下游客户报表 ----------------------------- */
+
+export interface AdDownstreamReportRequest {
+  current?: number;
+  pageSize?: number;
+  downstreamMediaName?: string;
+  mediaTypeList?: string[];
+  year?: number;
+  headList?: { key: string; title: string }[];
+}
+
+export interface AdDownstreamReportResponse {
+  id?: string;
+  orderId?: string;
+  orderNo?: string;
+  deliveryStartDate?: number | null;
+  upstreamAgentName?: string;
+  customerName?: string;
+  orderName?: string;
+  downstreamMediaName?: string;
+  mediaType?: string;
+  payableAmount?: number;
+  noRebateAmount?: number;
+  rebateMode?: number;
+  rebateValue?: number;
+  rebateAmount?: number;
+  actualPayable?: number;
+}
+
+export type AdDownstreamReportPageResult = CommonList<AdDownstreamReportResponse>;
+
 /* ----------------------------- 资源 ----------------------------- */
 
 export interface AdResourcePageParams {

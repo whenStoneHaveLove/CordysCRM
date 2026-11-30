@@ -1,13 +1,21 @@
 package cn.cordys.crm.ad.report.service;
 
 import cn.cordys.common.exception.GenericException;
+import cn.cordys.common.pager.PageUtils;
+import cn.cordys.common.pager.PagerWithOption;
 import cn.cordys.context.OrganizationContext;
+import cn.cordys.crm.ad.report.dto.request.AdDownstreamReportRequest;
+import cn.cordys.crm.ad.report.dto.response.AdDownstreamReportResponse;
 import cn.cordys.crm.ad.report.mapper.ExtAdReportMapper;
+import com.github.pagehelper.Page;
+import com.github.pagehelper.PageHelper;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 
@@ -89,5 +97,33 @@ public class AdReportService {
     /** 报表-用印统计：按用印状态分布（B-6）。 */
     public List<Map<String, Object>> sealStatusSummary(String orgId) {
         return extAdReportMapper.sealStatusSummary(orgId);
+    }
+
+    /** 下游客户报表：分页明细。 */
+    public PagerWithOption<List<AdDownstreamReportResponse>> downstreamMediaPage(AdDownstreamReportRequest request,
+                                                                                  String orgId) {
+        fillYearRange(request);
+        Page<AdDownstreamReportResponse> page = PageHelper.startPage(request.getCurrent(), request.getPageSize());
+        List<AdDownstreamReportResponse> list = extAdReportMapper.downstreamMediaPage(request, orgId);
+        return PageUtils.setPageInfoWithOption(page, list, null);
+    }
+
+    /** 下游客户报表：导出全量明细（不分页）。 */
+    public List<AdDownstreamReportResponse> downstreamMediaExport(AdDownstreamReportRequest request, String orgId) {
+        fillYearRange(request);
+        return extAdReportMapper.downstreamMediaExport(request, orgId);
+    }
+
+    private void fillYearRange(AdDownstreamReportRequest request) {
+        if (request.getYear() == null) {
+            request.setYearStart(null);
+            request.setYearEnd(null);
+            return;
+        }
+        LocalDate start = LocalDate.of(request.getYear(), 1, 1);
+        LocalDate end = start.plusYears(1);
+        ZoneId zone = ZoneId.systemDefault();
+        request.setYearStart(start.atStartOfDay(zone).toInstant().toEpochMilli());
+        request.setYearEnd(end.atStartOfDay(zone).toInstant().toEpochMilli());
     }
 }

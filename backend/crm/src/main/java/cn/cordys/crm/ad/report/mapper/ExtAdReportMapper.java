@@ -1,5 +1,7 @@
 package cn.cordys.crm.ad.report.mapper;
 
+import cn.cordys.crm.ad.report.dto.request.AdDownstreamReportRequest;
+import cn.cordys.crm.ad.report.dto.response.AdDownstreamReportResponse;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -65,4 +67,12 @@ public interface ExtAdReportMapper {
      * 报表-用印统计：按用印状态分布（B-6）。
      */
     List<Map<String, Object>> sealStatusSummary(@Param("organizationId") String organizationId);
+
+    /** 下游客户报表：分页明细。 */
+    List<AdDownstreamReportResponse> downstreamMediaPage(@Param("request") AdDownstreamReportRequest request,
+                                                         @Param("organizationId") String organizationId);
+
+    /** 下游客户报表：导出全量明细（不分页）。 */
+    List<AdDownstreamReportResponse> downstreamMediaExport(@Param("request") AdDownstreamReportRequest request,
+                                                           @Param("organizationId") String organizationId);
 }
