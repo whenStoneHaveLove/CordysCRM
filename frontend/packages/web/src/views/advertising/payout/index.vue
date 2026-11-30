@@ -363,6 +363,7 @@
               <th v-if="!isNonOrderBill" style="width: 90px">返点值</th>
               <th v-if="!isNonOrderBill" style="width: 100px">返点金额</th>
               <th v-if="!isNonOrderBill" style="width: 100px">实际应付</th>
+              <th v-if="!isNonOrderBill" style="width: 100px">累计已付</th>
               <th style="width: 110px">本次付款</th>
               <th style="width: 200px">收款账户</th>
             </tr>
@@ -377,6 +378,7 @@
               <td v-if="!isNonOrderBill">{{ fmtDetailRebateValue(m) }}</td>
               <td v-if="!isNonOrderBill">¥{{ fmtMoney(m.rebateAmount) }}</td>
               <td v-if="!isNonOrderBill">¥{{ fmtMoney(m.actualPayable) }}</td>
+              <td v-if="!isNonOrderBill">¥{{ fmtMoney(m.cumulativePaid) }}</td>
               <td>¥{{ fmtMoney(m.paidAmount) }}</td>
               <td>{{ formatAccount(m) }}</td>
             </tr>
@@ -854,6 +856,7 @@
   function openCreate() {
     resetForm();
     orderOptions.value = [];
+    orderLoaded.value = false;
     showModal.value = true;
   }
 

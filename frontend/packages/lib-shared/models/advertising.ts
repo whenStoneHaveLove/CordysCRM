@@ -20,6 +20,10 @@ export interface AdOrderPageParams {
   orderType?: number | null;
   receiptMethod?: number | null;
   paymentMethod?: number | null;
+  /** 收款状态:0未收款/1已收款 */
+  receiptDone?: number | null;
+  /** 付款状态:0未付/10部分付/20已付 */
+  mediaPaymentStatus?: number | null;
   missingContract?: number | null;
   deliveryStartFrom?: number | null;
   deliveryStartTo?: number | null;
@@ -1176,7 +1180,10 @@ export interface AdPayoutMediaDetailItem {
   rebateValue?: number;
   rebateAmount?: number;
   actualPayable?: number;
+  /** 本次付款金额 */
   paidAmount?: number;
+  /** 累计已付金额（详情展示） */
+  cumulativePaid?: number;
   accountId?: string;
   payeeName?: string;
   bankName?: string;

@@ -52,6 +52,20 @@
           style="width: 150px"
         />
         <n-select
+          v-model:value="searchForm.receiptDone"
+          placeholder="收款状态"
+          :options="receiptStatusOptions"
+          clearable
+          style="width: 120px"
+        />
+        <n-select
+          v-model:value="searchForm.mediaPaymentStatus"
+          placeholder="付款状态"
+          :options="paymentStatusOptions"
+          clearable
+          style="width: 120px"
+        />
+        <n-select
           v-model:value="searchForm.missingContract"
           :placeholder="t('advertising.order.filter.missingContract')"
           :options="missingContractOptions"
@@ -207,6 +221,15 @@
     { label: t('advertising.common.unsubmitted'), value: 1 },
     { label: t('advertising.common.submitted'), value: 0 },
   ];
+  const receiptStatusOptions = [
+    { label: '未收款', value: 0 },
+    { label: '已收款', value: 1 },
+  ];
+  const paymentStatusOptions = [
+    { label: '未支付', value: 0 },
+    { label: '部分支付', value: 10 },
+    { label: '已支付', value: 20 },
+  ];
 
   const loading = ref(false);
   const list = ref<AdOrderListItem[]>([]);
@@ -218,6 +241,8 @@
     orderType: null as number | null,
     receiptMethod: null as number | null,
     paymentMethod: null as number | null,
+    receiptDone: null as number | null,
+    mediaPaymentStatus: null as number | null,
     missingContract: null as number | null,
   });
   const deliveryRange = ref<[number, number] | null>(null);
@@ -256,6 +281,8 @@
         orderType: searchForm.orderType,
         receiptMethod: searchForm.receiptMethod,
         paymentMethod: searchForm.paymentMethod,
+        receiptDone: searchForm.receiptDone,
+        mediaPaymentStatus: searchForm.mediaPaymentStatus,
         missingContract: searchForm.missingContract,
         deliveryStartFrom: deliveryRange.value?.[0] ?? null,
         deliveryStartTo: deliveryRange.value?.[1] ?? null,
@@ -811,6 +838,8 @@
     searchForm.orderType = null;
     searchForm.receiptMethod = null;
     searchForm.paymentMethod = null;
+    searchForm.receiptDone = null;
+    searchForm.mediaPaymentStatus = null;
     searchForm.missingContract = null;
     deliveryRange.value = null;
     handleSearch();
@@ -864,6 +893,8 @@
         orderType: searchForm.orderType,
         receiptMethod: searchForm.receiptMethod,
         paymentMethod: searchForm.paymentMethod,
+        receiptDone: searchForm.receiptDone,
+        mediaPaymentStatus: searchForm.mediaPaymentStatus,
         missingContract: searchForm.missingContract,
         deliveryStartFrom: deliveryRange.value?.[0] ?? null,
         deliveryStartTo: deliveryRange.value?.[1] ?? null,

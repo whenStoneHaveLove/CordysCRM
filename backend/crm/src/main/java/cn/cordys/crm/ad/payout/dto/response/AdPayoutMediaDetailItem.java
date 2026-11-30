@@ -44,6 +44,9 @@ public class AdPayoutMediaDetailItem {
     @Schema(description = "本次付款金额")
     private BigDecimal paidAmount;
 
+    @Schema(description = "累计已付金额（该客户所有已付款单据明细之和）")
+    private BigDecimal cumulativePaid;
+
     @Schema(description = "下游客户银行账户id")
     private String accountId;
 

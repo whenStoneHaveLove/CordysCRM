@@ -45,6 +45,12 @@ public class AdOrderPageRequest extends BasePageRequest {
     @Schema(description = "付款方式:10预付/20后付")
     private Integer paymentMethod;
 
+    @Schema(description = "收款状态:0未收款/1已收款")
+    private Integer receiptDone;
+
+    @Schema(description = "付款状态:0未付/10部分付/20已付")
+    private Integer mediaPaymentStatus;
+
     @Schema(description = "关键字（订单号/客户名）")
     private String keyword;
 

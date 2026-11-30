@@ -97,6 +97,12 @@
         <if test="request.creatorName != null and request.creatorName != ''">
             AND u.name LIKE CONCAT('%', #{request.creatorName}, '%')
         </if>
+        <if test="request.receiptDone != null">
+            AND o.receipt_done = #{request.receiptDone}
+        </if>
+        <if test="request.mediaPaymentStatus != null">
+            AND o.media_payment_status = #{request.mediaPaymentStatus}
+        </if>
         GROUP BY o.id
         <if test="request.missingContract != null and request.missingContract == 1">
             HAVING COUNT(oc.id) = 0
