@@ -83,6 +83,13 @@ public class AdPayoutController {
         return adPayoutService.pay(id, request, userId(), orgId());
     }
 
+    @PutMapping("/{id}/pay-reject")
+    @CsPermission(PermissionConstants.AD_PAYOUT_PAY)
+    @Operation(summary = "拒付（待付款→草稿，清空审批痕迹）")
+    public AdPayout payReject(@PathVariable("id") String id, @RequestBody(required = false) AdPayoutPayRequest request) {
+        return adPayoutService.payReject(id, request, userId(), orgId());
+    }
+
     @GetMapping("/{id}")
     @CsPermission(PermissionConstants.AD_PAYOUT_READ)
     @Operation(summary = "付款单详情（含审计/订单/合同信息）")

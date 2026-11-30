@@ -19,6 +19,6 @@ public interface ExtAdPayoutMapper extends BaseMapper<AdPayout> {
     /** 分页列表（多筛选 + 关键字 + 主体隔离 + 排序）。 */
     List<AdPayoutListResponse> pageList(@Param("request") AdPayoutPageRequest request);
 
-    /** 按订单查询付款单（取首条；一个订单可对应多个付款单）。 */
-    AdPayout selectByOrderId(@Param("orderId") String orderId);
+    /** 按订单查询处于草稿/待审核/待付款的活跃付款单（一个订单同时只允许一张）。 */
+    List<AdPayout> selectActiveByOrderId(@Param("orderId") String orderId);
 }

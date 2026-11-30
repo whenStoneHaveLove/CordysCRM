@@ -10,6 +10,7 @@ import cn.cordys.context.OrganizationContext;
 import cn.cordys.crm.ad.common.AdEntityPermissionProvider;
 import cn.cordys.crm.ad.common.annotation.OperationLog;
 import cn.cordys.crm.ad.common.constants.AdOrderChangeStatus;
+import cn.cordys.crm.ad.common.constants.MediaPaymentStatus;
 import cn.cordys.crm.ad.common.constants.OrderStateMachine;
 import cn.cordys.crm.ad.order.domain.AdOrder;
 import cn.cordys.crm.ad.order.domain.AdOrderChange;
@@ -277,6 +278,14 @@ public class AdOrderChangeService {
         //    - 已变更明细时与 syncOrderDownstreamMedia 内部结果幂等，但必须用第 3 步更新后的
         //      receivableAmount 重算，故统一在此覆盖一次。
         adOrderService.recomputeIncomeFromDetails(order);
+        // 4.1) 改单可能调整实际应付，重算付款进度；payment_done 仅全额(20)时置 1
+        BigDecimal paid = order.getMediaPaidAmount() == null ? BigDecimal.ZERO : order.getMediaPaidAmount();
+        BigDecimal payable = order.getActualMediaPayableAmount() == null ? BigDecimal.ZERO : order.getActualMediaPayableAmount();
+        int progress = MediaPaymentStatus.compute(paid, payable);
+        order.setMediaPaymentStatus(progress);
+        if (progress == MediaPaymentStatus.PAID.getCode()) {
+            order.setPaymentDone(1);
+        }
         // 5) 父单从改单审核中(60)恢复为改单前状态
         Integer before = change.getOrderStatusBefore();
         int restoreTo = before != null ? before : fromOrder;

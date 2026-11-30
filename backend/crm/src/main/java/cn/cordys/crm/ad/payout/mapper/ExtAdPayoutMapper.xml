@@ -58,11 +58,11 @@
         </include>
     </select>
 
-    <!-- 按订单查询付款单（取首条；一个订单可对应多个付款单） -->
-    <select id="selectByOrderId" resultType="cn.cordys.crm.ad.payout.domain.AdPayout">
+    <!-- 按订单查询活跃付款单（草稿/待审核/待付款），用于「一个订单同时仅一张在途单」校验 -->
+    <select id="selectActiveByOrderId" resultType="cn.cordys.crm.ad.payout.domain.AdPayout">
         SELECT * FROM ad_payment
         WHERE order_id = #{orderId} AND deleted = 0
-        LIMIT 1
+          AND status IN (0, 10, 20)
     </select>
 
 </mapper>

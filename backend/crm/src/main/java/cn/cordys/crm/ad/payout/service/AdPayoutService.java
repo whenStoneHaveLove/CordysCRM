@@ -87,6 +87,7 @@ public class AdPayoutService {
     @OperationLog(module = "AD_PAYOUT", action = "CREATE", targetId = "")
     public AdPayout create(AdPayoutSaveRequest request, String userId, String orgId) {
         validate(request);
+        assertNoActivePayout(request.getBillType(), request.getOrderId(), null);
 
         AdPayout p = new AdPayout();
         p.setId(IDGenerator.nextStr());
@@ -123,6 +124,7 @@ public class AdPayoutService {
         if (p.getStatus() != PayoutStatus.DRAFT.getCode()) {
             throw new GenericException("仅草稿状态的付款单可编辑");
         }
+        assertNoActivePayout(request.getBillType(), request.getOrderId(), p.getId());
         p.setBillType(PayoutBillType.ofOrDefault(request.getBillType()).getCode());
         p.setOrderId(request.getOrderId());
         p.setAmount(request.getAmount());
@@ -216,12 +218,37 @@ public class AdPayoutService {
                 BigDecimal payable = order.getActualMediaPayableAmount() == null ? BigDecimal.ZERO : order.getActualMediaPayableAmount();
                 int progress = MediaPaymentStatus.compute(totalPaid, payable);
                 order.setMediaPaymentStatus(progress);
-                order.setPaymentDone(progress == MediaPaymentStatus.PAID.getCode() ? 1 : 0);
+                // payment_done 仅在全额支付(20)时置 1；部分支付(10)不改动该字段（保留原值）
+                if (progress == MediaPaymentStatus.PAID.getCode()) {
+                    order.setPaymentDone(1);
+                }
                 order.setUpdateUser(userId);
                 order.setUpdateTime(now);
                 extAdOrderMapper.update(order);
             }
         }
+        return p;
+    }
+
+    /**
+     * 拒付（待付款 → 草稿）：财务审核通过后决定不付款，退回草稿可编辑。
+     * 清空审批痕迹，便于重新编辑/提交/审批。
+     */
+    @OperationLog(module = "AD_PAYOUT", action = "PAY_REJECT", targetId = "#id")
+    public AdPayout payReject(String id, AdPayoutPayRequest request, String userId, String orgId) {
+        AdPayout p = requirePayout(id);
+        if (p.getStatus() != PayoutStatus.PENDING_PAYMENT.getCode()) {
+            throw new GenericException("仅待付款状态的付款单可拒付");
+        }
+        long now = System.currentTimeMillis();
+        p.setStatus(PayoutStatus.DRAFT.getCode());
+        p.setApproveUser(null);
+        p.setApproveTime(null);
+        p.setApproveRemark(null);
+        p.setPayRemark(request == null ? null : request.getPayRemark());
+        p.setUpdateUser(userId);
+        p.setUpdateTime(now);
+        payoutMapper.update(p);
         return p;
     }
 
@@ -457,12 +484,37 @@ public class AdPayoutService {
 
     // ===================== 私有辅助 =====================
 
+    /** 一个订单同时只允许一张活跃付款单(草稿/待审核/待付款)；excludeId 用于编辑排除自身。 */
+    private void assertNoActivePayout(Integer billType, String orderId, String excludeId) {
+        if (!PayoutBillType.ofOrDefault(billType).isOrder() || orderId == null || orderId.isBlank()) {
+            return;
+        }
+        List<AdPayout> activeList = extAdPayoutMapper.selectActiveByOrderId(orderId);
+        boolean exists = activeList.stream()
+                .anyMatch(p -> excludeId == null || !excludeId.equals(p.getId()));
+        if (exists) {
+            throw new GenericException("该订单已有处于草稿/待审核/待付款的付款单，请先处理后再新建");
+        }
+    }
+
     private void validate(AdPayoutSaveRequest request) {
         if (request.getAmount() == null || request.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
             throw new GenericException("付款金额必须大于0");
         }
         if (PayoutType.of(request.getType()) == null) {
             throw new GenericException("付款类型不合法(10普通付款/20坏账)");
+        }
+        // 付款金额必须等于各明细本次付款之和，避免订单累计与下游明细累计漂移
+        BigDecimal detailTotal = BigDecimal.ZERO;
+        if (request.getMediaDetails() != null) {
+            for (AdPayoutMediaDetail d : request.getMediaDetails()) {
+                if (d.getPaidAmount() != null) {
+                    detailTotal = detailTotal.add(d.getPaidAmount());
+                }
+            }
+        }
+        if (detailTotal.compareTo(request.getAmount()) != 0) {
+            throw new GenericException("付款金额与各下游客户本次付款之和不一致");
         }
         PayoutBillType billType = PayoutBillType.ofOrDefault(request.getBillType());
 

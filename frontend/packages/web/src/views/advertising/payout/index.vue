@@ -269,6 +269,7 @@
       <template #footer>
         <n-space justify="end">
           <n-button @click="showPay = false">取消</n-button>
+          <n-button v-permission="['AD_PAYOUT:PAY']" :loading="paying" @click="doPayReject">拒付</n-button>
           <n-button v-permission="['AD_PAYOUT:PAY']" type="primary" :loading="paying" @click="doPay">付款</n-button>
         </n-space>
       </template>
@@ -447,6 +448,7 @@
     getAdPayoutPage,
     getAdPayoutRemaining,
     payAdPayout,
+    rejectPayAdPayout,
     submitAdPayout,
     updateAdPayout,
     uploadTempAttachment,
@@ -1101,6 +1103,19 @@
       fetchData();
     } catch (e) {
       message.error((e as Error).message || '付款失败');
+    } finally {
+      paying.value = false;
+    }
+  }
+  async function doPayReject() {
+    paying.value = true;
+    try {
+      await rejectPayAdPayout(payId.value, { payRemark: payRemark.value });
+      message.success('已拒付，付款单退回草稿');
+      showPay.value = false;
+      fetchData();
+    } catch (e) {
+      message.error((e as Error).message || '拒付失败');
     } finally {
       paying.value = false;
     }

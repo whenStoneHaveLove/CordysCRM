@@ -234,6 +234,7 @@ export default {
   'advertising.action.approve': '通过',
   'advertising.action.reject': '驳回',
   'advertising.action.pay': '付款',
+  'advertising.action.payReject': '拒付',
   'advertising.action.execute': '执行',
   'advertising.action.archiveSubmit': '提交归档审批',
   'advertising.action.archiveApprove': '归档审核通过',

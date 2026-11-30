@@ -44,6 +44,11 @@ export default function useAdPayoutApi(CDR: CordysAxios) {
     return CDR.put<AdPayoutInfo>({ url: `${AdPayoutUpdateUrl}/${id}/pay`, data });
   }
 
+  // 拒付（待付款 → 草稿）
+  function rejectPayAdPayout(id: string, data: AdPayoutPayParams) {
+    return CDR.put<AdPayoutInfo>({ url: `${AdPayoutUpdateUrl}/${id}/pay-reject`, data });
+  }
+
   // 付款单详情
   function getAdPayoutDetail(id: string) {
     return CDR.get<AdPayoutDetail>({ url: `${AdPayoutDetailUrl}/${id}` });
@@ -77,6 +82,7 @@ export default function useAdPayoutApi(CDR: CordysAxios) {
     submitAdPayout,
     approveAdPayout,
     payAdPayout,
+    rejectPayAdPayout,
     getAdPayoutDetail,
     getAdPayoutRemaining,
     getAdPayoutMedia,
