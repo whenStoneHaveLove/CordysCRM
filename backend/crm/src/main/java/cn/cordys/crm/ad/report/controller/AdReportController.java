@@ -137,7 +137,7 @@ public class AdReportController {
     private static final Map<String, Function<AdDownstreamReportResponse, Object>> DOWNSTREAM_VALUE_MAPPER = new HashMap<>();
 
     static {
-        DOWNSTREAM_VALUE_MAPPER.put("deliveryStartDate", r -> r.getDeliveryStartDate() == null ? "" : new java.util.Date(r.getDeliveryStartDate()));
+        DOWNSTREAM_VALUE_MAPPER.put("deliveryStartDate", AdDownstreamReportResponse::getDeliveryStartDate);
         DOWNSTREAM_VALUE_MAPPER.put("upstreamAgentName", AdDownstreamReportResponse::getUpstreamAgentName);
         DOWNSTREAM_VALUE_MAPPER.put("customerName", AdDownstreamReportResponse::getCustomerName);
         DOWNSTREAM_VALUE_MAPPER.put("orderNo", AdDownstreamReportResponse::getOrderNo);

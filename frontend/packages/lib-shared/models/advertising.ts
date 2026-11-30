@@ -864,7 +864,7 @@ export interface AdDownstreamReportResponse {
   id?: string;
   orderId?: string;
   orderNo?: string;
-  deliveryStartDate?: number | null;
+  deliveryStartDate?: string | null;
   upstreamAgentName?: string;
   customerName?: string;
   orderName?: string;
@@ -1244,7 +1244,6 @@ export interface AdPayoutInfo {
   paymentTime?: number | string | null;
   payUser?: string;
   payTime?: number;
-  approveUser?: string;
   type?: number;
   typeLabel?: string;
   status?: number;

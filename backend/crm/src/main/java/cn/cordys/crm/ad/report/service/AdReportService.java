@@ -14,8 +14,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 
@@ -102,7 +100,6 @@ public class AdReportService {
     /** 下游客户报表：分页明细。 */
     public PagerWithOption<List<AdDownstreamReportResponse>> downstreamMediaPage(AdDownstreamReportRequest request,
                                                                                   String orgId) {
-        fillYearRange(request);
         Page<AdDownstreamReportResponse> page = PageHelper.startPage(request.getCurrent(), request.getPageSize());
         List<AdDownstreamReportResponse> list = extAdReportMapper.downstreamMediaPage(request, orgId);
         return PageUtils.setPageInfoWithOption(page, list, null);
@@ -110,20 +107,6 @@ public class AdReportService {
 
     /** 下游客户报表：导出全量明细（不分页）。 */
     public List<AdDownstreamReportResponse> downstreamMediaExport(AdDownstreamReportRequest request, String orgId) {
-        fillYearRange(request);
         return extAdReportMapper.downstreamMediaExport(request, orgId);
-    }
-
-    private void fillYearRange(AdDownstreamReportRequest request) {
-        if (request.getYear() == null) {
-            request.setYearStart(null);
-            request.setYearEnd(null);
-            return;
-        }
-        LocalDate start = LocalDate.of(request.getYear(), 1, 1);
-        LocalDate end = start.plusYears(1);
-        ZoneId zone = ZoneId.systemDefault();
-        request.setYearStart(start.atStartOfDay(zone).toInstant().toEpochMilli());
-        request.setYearEnd(end.atStartOfDay(zone).toInstant().toEpochMilli());
     }
 }

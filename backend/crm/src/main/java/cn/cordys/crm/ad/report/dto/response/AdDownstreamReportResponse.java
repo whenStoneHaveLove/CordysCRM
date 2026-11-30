@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.util.Date;
 
 /**
  * 下游客户报表行：订单-下游客户明细维度。
@@ -22,7 +23,7 @@ public class AdDownstreamReportResponse {
     private String orderNo;
 
     @Schema(description = "投放时间（订单起始投放时间）")
-    private Long deliveryStartDate;
+    private Date deliveryStartDate;
 
     @Schema(description = "上游代理")
     private String upstreamAgentName;

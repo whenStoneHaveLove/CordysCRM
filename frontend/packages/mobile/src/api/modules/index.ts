@@ -519,6 +519,7 @@ export const {
   submitAdPayout,
   approveAdPayout,
   payAdPayout,
+  rejectPayAdPayout,
   createAdPayout,
   updateAdPayout,
   getAdPayoutRemaining,

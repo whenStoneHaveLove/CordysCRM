@@ -27,10 +27,4 @@ public class AdDownstreamReportRequest extends BasePageRequest {
 
     @Schema(description = "导出列（导出接口使用）")
     private List<ExportHeadDTO> headList;
-
-    @Schema(description = "年份起始时间戳（后端计算，前端勿传）", hidden = true)
-    private Long yearStart;
-
-    @Schema(description = "年份结束时间戳（后端计算，前端勿传）", hidden = true)
-    private Long yearEnd;
 }

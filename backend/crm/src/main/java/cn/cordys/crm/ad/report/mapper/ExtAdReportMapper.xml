@@ -176,8 +176,7 @@
             </foreach>
         </if>
         <if test="request.year != null">
-            AND o.delivery_start_date &gt;= #{request.yearStart}
-            AND o.delivery_start_date &lt; #{request.yearEnd}
+            AND YEAR(o.delivery_start_date) = #{request.year}
         </if>
     </sql>
 

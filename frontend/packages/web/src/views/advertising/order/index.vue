@@ -430,7 +430,10 @@
   function paymentStatusOf(row: AdOrderListItem): { type: 'success' | 'warning'; label: string } {
     const progress = row.mediaPaymentStatus;
     // 旧数据无进度字段时，用 paymentDone 回退：1→已付，其余→未付
-    const code = progress != null ? progress : row.paymentDone === 1 ? 20 : 0;
+    let code = progress;
+    if (code == null) {
+      code = row.paymentDone === 1 ? 20 : 0;
+    }
     if (code === 20) return { type: 'success', label: t('advertising.common.paid') };
     if (code === 10) return { type: 'warning', label: t('advertising.common.partialPaid') };
     return { type: 'warning', label: t('advertising.common.unpaid') };

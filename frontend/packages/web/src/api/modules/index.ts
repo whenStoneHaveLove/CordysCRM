@@ -931,6 +931,7 @@ export const {
   submitAdPayout,
   approveAdPayout,
   payAdPayout,
+  rejectPayAdPayout,
   getAdPayoutDetail,
   getAdPayoutRemaining,
   getAdPayoutMedia,
@@ -978,8 +979,14 @@ export const {
 
 export const { getAdWorkbenchTodo, getAdDashboardSummary } = adDashboardApi;
 
-export const { getAdReportOrderSummary, getAdReportPaymentSummary, getAdReportMonthlyTrend, getAdReportByCode } =
-  adReportApi;
+export const {
+  getAdReportOrderSummary,
+  getAdReportPaymentSummary,
+  getAdReportMonthlyTrend,
+  getAdReportByCode,
+  getAdDownstreamReportPage,
+  exportAdDownstreamReport,
+} = adReportApi;
 
 export const {
   createAdUpstreamAgent,

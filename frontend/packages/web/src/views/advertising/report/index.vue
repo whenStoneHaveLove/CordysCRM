@@ -40,7 +40,7 @@
         :columns="columns"
         :data="list"
         :loading="loading"
-        :row-key="(row: AdDownstreamReportResponse) => row.id"
+        :row-key="(row: any) => row.id"
         :pagination="pagination"
         remote
         :scroll-x="1600"
@@ -51,22 +51,15 @@
 
 <script setup lang="ts">
   import { h, onMounted, reactive, ref } from 'vue';
-  import type { DataTableColumns } from 'naive-ui';
-  import { NTag } from 'naive-ui';
+  import { NButton, NCard, NDataTable, NDatePicker, NInput, NSelect, NSpace, NTabPane, NTabs, NTag } from 'naive-ui';
 
   import { useI18n } from '@lib/shared/hooks/useI18n';
-  import type {
-    AdDownstreamReportRequest,
-    AdDownstreamReportResponse,
-  } from '@lib/shared/models/advertising';
+  import type { AdDownstreamReportRequest, AdDownstreamReportResponse } from '@lib/shared/models/advertising';
 
-  import {
-    exportAdDownstreamReport,
-    getAdDictPage,
-    getAdDownstreamReportPage,
-  } from '@/api/modules';
+  import { exportAdDownstreamReport, getAdDictPage, getAdDownstreamReportPage } from '@/api/modules';
 
   import { AD_SELECT_PAGE_PARAMS, fmtAmount, fmtDate } from '../utils';
+  import type { DataTableColumns } from 'naive-ui';
 
   const { t } = useI18n();
 
@@ -84,11 +77,12 @@
     mediaTypeList: [] as string[],
   });
 
+  /* eslint-disable no-use-before-define */
   const pagination = reactive({
     page: 1,
-    pageSize: 20,
+    pageSize: 10,
     itemCount: 0,
-    pageSizes: [20, 50, 100],
+    pageSizes: [10, 20, 50],
     showSizePicker: true,
     onChange: (page: number) => {
       pagination.page = page;
@@ -100,6 +94,13 @@
       fetchData();
     },
   });
+  /* eslint-enable no-use-before-define */
+
+  function rebateModeLabel(mode?: number): string {
+    if (mode === 10) return t('advertising.report.rebateMode.ratio');
+    if (mode === 20) return t('advertising.report.rebateMode.amount');
+    return '-';
+  }
 
   function buildRequest(page = true): AdDownstreamReportRequest {
     return {
@@ -111,22 +112,47 @@
   }
 
   const columns: DataTableColumns<AdDownstreamReportResponse> = [
-    { title: t('advertising.report.column.deliveryStartDate'), key: 'deliveryStartDate', width: 130, render: (row) => fmtDate(row.deliveryStartDate) },
+    {
+      title: t('advertising.report.column.deliveryStartDate'),
+      key: 'deliveryStartDate',
+      width: 130,
+      render: (row) => fmtDate(row.deliveryStartDate),
+    },
     { title: t('advertising.report.column.upstreamAgentName'), key: 'upstreamAgentName', width: 140 },
     { title: t('advertising.report.column.customerName'), key: 'customerName', width: 140 },
     { title: t('advertising.report.column.orderName'), key: 'orderName', width: 180, ellipsis: { tooltip: true } },
     { title: t('advertising.report.column.orderNo'), key: 'orderNo', width: 150 },
     { title: t('advertising.report.column.downstreamMediaName'), key: 'downstreamMediaName', width: 150 },
-    { title: t('advertising.report.column.payableAmount'), key: 'payableAmount', width: 130, render: (row) => fmtAmount(row.payableAmount) },
-    { title: t('advertising.report.column.noRebateAmount'), key: 'noRebateAmount', width: 130, render: (row) => fmtAmount(row.noRebateAmount) },
+    {
+      title: t('advertising.report.column.payableAmount'),
+      key: 'payableAmount',
+      width: 130,
+      render: (row) => fmtAmount(row.payableAmount),
+    },
+    {
+      title: t('advertising.report.column.noRebateAmount'),
+      key: 'noRebateAmount',
+      width: 130,
+      render: (row) => fmtAmount(row.noRebateAmount),
+    },
     {
       title: t('advertising.report.column.rebateMode'),
       key: 'rebateMode',
       width: 100,
-      render: (row) => h('span', row.rebateMode === 10 ? t('advertising.report.rebateMode.ratio') : (row.rebateMode === 20 ? t('advertising.report.rebateMode.amount') : '-')),
+      render: (row) => h('span', rebateModeLabel(row.rebateMode)),
     },
-    { title: t('advertising.report.column.rebateValue'), key: 'rebateValue', width: 110, render: (row) => row.rebateValue ?? '-' },
-    { title: t('advertising.report.column.rebateAmount'), key: 'rebateAmount', width: 130, render: (row) => fmtAmount(row.rebateAmount) },
+    {
+      title: t('advertising.report.column.rebateValue'),
+      key: 'rebateValue',
+      width: 110,
+      render: (row) => row.rebateValue ?? '-',
+    },
+    {
+      title: t('advertising.report.column.rebateAmount'),
+      key: 'rebateAmount',
+      width: 130,
+      render: (row) => fmtAmount(row.rebateAmount),
+    },
     {
       title: t('advertising.report.column.actualPayable'),
       key: 'actualPayable',
