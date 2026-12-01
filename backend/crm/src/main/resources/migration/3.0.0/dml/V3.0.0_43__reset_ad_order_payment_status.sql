@@ -15,7 +15,8 @@
 -- 说明:
 --   1) 仅刷 media_payment_status；payment_done 字段原有程序维护，本脚本不动。
 --   2) 不改动任何金额字段（media_paid_amount / actual_media_payable_amount 等）。
---   3) 幂等：重复执行结果相同。
+--   3) 作废订单（status = 100）不参与重算，保持原值。
+--   4) 幂等：重复执行结果相同。
 -- ============================================================
 SET SESSION innodb_lock_wait_timeout = 7200;
 
@@ -24,6 +25,7 @@ SET `media_payment_status` = CASE
         WHEN IFNULL(`media_paid_amount`, 0) <= 0 THEN 0
         WHEN IFNULL(`media_paid_amount`, 0) >= IFNULL(`actual_media_payable_amount`, 0) THEN 20
         ELSE 10 END
-WHERE `deleted` = 0;
+WHERE `deleted` = 0
+  AND `status` != 100;
 
 SET SESSION innodb_lock_wait_timeout = DEFAULT;

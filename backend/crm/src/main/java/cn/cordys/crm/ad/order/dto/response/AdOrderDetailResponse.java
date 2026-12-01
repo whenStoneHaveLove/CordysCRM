@@ -73,6 +73,9 @@ public class AdOrderDetailResponse {
         @Schema(description = "实际应付(自动计算)")
         private java.math.BigDecimal actualPayable;
 
+        @Schema(description = "累计已付(按已付款明细汇总)")
+        private java.math.BigDecimal cumulativePaid;
+
         @Schema(description = "付款方式:10-预付/20-后付")
         private Integer paymentMethod;
 

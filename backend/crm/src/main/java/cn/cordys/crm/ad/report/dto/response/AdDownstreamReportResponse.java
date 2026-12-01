@@ -22,6 +22,12 @@ public class AdDownstreamReportResponse {
     @Schema(description = "订单编号")
     private String orderNo;
 
+    @Schema(description = "付款状态:0未支付/10部分支付/20已支付")
+    private Integer mediaPaymentStatus;
+
+    @Schema(description = "累计已付（下游客户维度）")
+    private BigDecimal cumulativePaid;
+
     @Schema(description = "投放时间（订单起始投放时间）")
     private Date deliveryStartDate;
 

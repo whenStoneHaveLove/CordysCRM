@@ -169,6 +169,7 @@
               </n-descriptions-item>
               <n-descriptions-item label="返点金额">{{ fmtAmount(p.rebateAmount) }}</n-descriptions-item>
               <n-descriptions-item label="实际应付">{{ fmtAmount(p.actualPayable) }}</n-descriptions-item>
+              <n-descriptions-item label="累计已付">{{ fmtAmount(p.cumulativePaid) }}</n-descriptions-item>
               <n-descriptions-item label="付款方式">
                 {{ p.paymentMethod === 10 ? '预付' : p.paymentMethod === 20 ? '后付' : '-' }}
               </n-descriptions-item>

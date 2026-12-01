@@ -482,12 +482,23 @@ public class AdOrderService {
                 .map(AdOrderDownstreamMedia::getDownstreamMediaId)
                 .collect(Collectors.toList());
 
+        // 各下游客户明细累计已付（仅已付款 status=30）
+        java.util.Map<String, java.math.BigDecimal> cumulativePaidMap = new java.util.HashMap<>();
+        for (java.util.Map<String, Object> row : orderDownstreamMediaMapper.selectCumulativePaidByOrderId(id)) {
+            Object key = row.get("orderDownstreamMediaId");
+            Object val = row.get("cumulativePaid");
+            if (key != null && val != null) {
+                cumulativePaidMap.put(String.valueOf(key), new java.math.BigDecimal(val.toString()));
+            }
+        }
+
         // 下游客户付款返点明细
         List<AdOrderDetailResponse.DownstreamMediaPayableVO> payableVos = downstreamMedias.stream()
                 .map(odm -> {
                     AdOrderDetailResponse.DownstreamMediaPayableVO vo =
                             new AdOrderDetailResponse.DownstreamMediaPayableVO();
                     vo.setDownstreamMediaId(odm.getDownstreamMediaId());
+                    vo.setCumulativePaid(cumulativePaidMap.get(odm.getId()));
                     AdDownstreamMedia dm = downstreamMediaMapper.selectByPrimaryKey(odm.getDownstreamMediaId());
                     vo.setDownstreamMediaName(dm == null ? null : dm.getName());
                     vo.setPayableAmount(odm.getPayableAmount());

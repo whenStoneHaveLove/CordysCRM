@@ -276,6 +276,8 @@ export interface DownstreamMediaPayable {
   rebateValue?: number | null;
   rebateAmount?: number | null;
   actualPayable?: number | null;
+  /** 累计已付（仅已付款明细汇总） */
+  cumulativePaid?: number | null;
   /** 付款方式:10-预付/20-后付（下放到每个客户） */
   paymentMethod?: number | null;
   paymentPrepayMode?: number | null;
@@ -858,6 +860,9 @@ export interface AdReportItem {
 export interface AdDownstreamReportRequest {
   current?: number;
   pageSize?: number;
+  orderName?: string;
+  orderNo?: string;
+  mediaPaymentStatus?: number | null;
   downstreamMediaName?: string;
   mediaTypeList?: string[];
   year?: number;
@@ -868,6 +873,8 @@ export interface AdDownstreamReportResponse {
   id?: string;
   orderId?: string;
   orderNo?: string;
+  mediaPaymentStatus?: number;
+  cumulativePaid?: number;
   deliveryStartDate?: string | null;
   upstreamAgentName?: string;
   customerName?: string;

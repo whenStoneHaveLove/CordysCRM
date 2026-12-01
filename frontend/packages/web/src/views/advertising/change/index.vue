@@ -31,6 +31,7 @@
         :loading="loading"
         :pagination="pagination"
         :row-key="(row: any) => row.id"
+        :scroll-x="1600"
         remote
       />
     </n-card>
@@ -129,7 +130,7 @@
     {
       key: 'reason',
       title: t('advertising.change.column.reason'),
-      minWidth: 200,
+      width: 200,
       ellipsis: { tooltip: true },
       render: (row) => h('span', { title: row.reason }, row.reason || '-'),
     },

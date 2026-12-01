@@ -8,12 +8,24 @@ import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
+import java.util.Map;
 
 @Mapper
 public interface ExtAdOrderDownstreamMediaMapper extends BaseMapper<AdOrderDownstreamMedia> {
 
     @Select("SELECT * FROM ad_order_downstream_media WHERE order_id = #{orderId} AND deleted = 0")
     List<AdOrderDownstreamMedia> selectByOrderId(@Param("orderId") String orderId);
+
+    /** 按订单查询每个下游客户明细的累计已付（仅已付款 status=30）。 */
+    @Select("""
+            SELECT pm.order_downstream_media_id AS orderDownstreamMediaId,
+                   SUM(pm.paid_amount)          AS cumulativePaid
+            FROM ad_payment_media pm
+            INNER JOIN ad_payment p ON p.id = pm.payment_id AND p.deleted = 0 AND p.status = 30
+            WHERE pm.deleted = 0 AND pm.order_id = #{orderId}
+            GROUP BY pm.order_downstream_media_id
+            """)
+    List<Map<String, Object>> selectCumulativePaidByOrderId(@Param("orderId") String orderId);
 
     /** 查询同订单+同的记录（含已删除），用于复用避免唯一键冲突 */
     @Select("SELECT * FROM ad_order_downstream_media WHERE order_id = #{orderId} AND downstream_media_id = #{mediaId} LIMIT 1")

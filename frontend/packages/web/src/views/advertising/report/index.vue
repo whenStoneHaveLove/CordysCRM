@@ -7,6 +7,27 @@
 
       <n-space align="center" wrap class="filter-bar">
         <n-input
+          v-model:value="searchForm.orderName"
+          :placeholder="t('advertising.report.filter.orderName')"
+          clearable
+          style="width: 200px"
+          @keyup.enter="onSearch"
+        />
+        <n-input
+          v-model:value="searchForm.orderNo"
+          :placeholder="t('advertising.report.filter.orderNo')"
+          clearable
+          style="width: 200px"
+          @keyup.enter="onSearch"
+        />
+        <n-select
+          v-model:value="searchForm.mediaPaymentStatus"
+          :options="paymentStatusOptions"
+          :placeholder="t('advertising.report.filter.paymentStatus')"
+          clearable
+          style="width: 160px"
+        />
+        <n-input
           v-model:value="searchForm.downstreamMediaName"
           :placeholder="t('advertising.report.filter.downstreamMediaName')"
           clearable
@@ -43,7 +64,7 @@
         :row-key="(row: any) => row.id"
         :pagination="pagination"
         remote
-        :scroll-x="1600"
+        :scroll-x="1900"
       />
     </n-card>
   </div>
@@ -68,11 +89,19 @@
   const exporting = ref(false);
   const list = ref<AdDownstreamReportResponse[]>([]);
   const mediaTypeOptions = ref<{ label: string; value: string }[]>([]);
+  const paymentStatusOptions = [
+    { label: t('advertising.common.unpaid'), value: 0 },
+    { label: t('advertising.common.partialPaid'), value: 10 },
+    { label: t('advertising.common.paid'), value: 20 },
+  ];
 
   const thisYear = new Date().getFullYear();
   const yearValue = ref<number | null>(new Date(thisYear, 0, 1).getTime());
 
   const searchForm = reactive({
+    orderName: '' as string,
+    orderNo: '' as string,
+    mediaPaymentStatus: null as number | null,
     downstreamMediaName: '' as string,
     mediaTypeList: [] as string[],
   });
@@ -102,9 +131,18 @@
     return '-';
   }
 
+  function paymentStatusLabel(status?: number | null): { type: 'success' | 'warning'; label: string } {
+    if (status === 20) return { type: 'success', label: t('advertising.common.paid') };
+    if (status === 10) return { type: 'warning', label: t('advertising.common.partialPaid') };
+    return { type: 'warning', label: t('advertising.common.unpaid') };
+  }
+
   function buildRequest(page = true): AdDownstreamReportRequest {
     return {
       ...(page ? { current: pagination.page, pageSize: pagination.pageSize } : {}),
+      orderName: searchForm.orderName || undefined,
+      orderNo: searchForm.orderNo || undefined,
+      mediaPaymentStatus: searchForm.mediaPaymentStatus ?? undefined,
       downstreamMediaName: searchForm.downstreamMediaName || undefined,
       mediaTypeList: searchForm.mediaTypeList.length ? searchForm.mediaTypeList : undefined,
       year: yearValue.value ? new Date(yearValue.value).getFullYear() : undefined,
@@ -122,6 +160,15 @@
     { title: t('advertising.report.column.customerName'), key: 'customerName', width: 140 },
     { title: t('advertising.report.column.orderName'), key: 'orderName', width: 180, ellipsis: { tooltip: true } },
     { title: t('advertising.report.column.orderNo'), key: 'orderNo', width: 150 },
+    {
+      title: t('advertising.report.column.mediaPaymentStatus'),
+      key: 'mediaPaymentStatus',
+      width: 110,
+      render: (row) => {
+        const status = paymentStatusLabel(row.mediaPaymentStatus);
+        return h(NTag, { type: status.type, bordered: false }, { default: () => status.label });
+      },
+    },
     { title: t('advertising.report.column.downstreamMediaName'), key: 'downstreamMediaName', width: 150 },
     {
       title: t('advertising.report.column.payableAmount'),
@@ -159,6 +206,12 @@
       width: 140,
       render: (row) => h(NTag, { type: 'info', bordered: false }, { default: () => fmtAmount(row.actualPayable) }),
     },
+    {
+      title: t('advertising.report.column.cumulativePaid'),
+      key: 'cumulativePaid',
+      width: 130,
+      render: (row) => fmtAmount(row.cumulativePaid),
+    },
   ];
 
   async function fetchData() {
@@ -178,6 +231,9 @@
   }
 
   function onReset() {
+    searchForm.orderName = '';
+    searchForm.orderNo = '';
+    searchForm.mediaPaymentStatus = null;
     searchForm.downstreamMediaName = '';
     searchForm.mediaTypeList = [];
     yearValue.value = null;

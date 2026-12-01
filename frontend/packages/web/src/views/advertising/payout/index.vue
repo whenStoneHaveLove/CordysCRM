@@ -53,6 +53,7 @@
         :loading="loading"
         :pagination="pagination"
         :row-key="(row: any) => row.id"
+        :scroll-x="1800"
         remote
       />
     </n-card>
@@ -776,10 +777,12 @@
     if (orderLoaded.value) return;
     orderLoading.value = true;
     try {
-      // 可建付款单的订单：待执行(45)/执行中(50)/结算中(80)
+      // 可建付款单的订单：待执行(45)/执行中(50)/结算中(80)，且付款状态不是已支付(20)
       const allowed = [AdOrderStatusEnum.PENDING_EXECUTE, AdOrderStatusEnum.EXECUTING, AdOrderStatusEnum.SETTLEMENT];
       const res = await getAdOrderPage({ ...AD_SELECT_PAGE_PARAMS, statusList: allowed });
-      const orderList = (res.list || []).filter((it: any) => allowed.includes(it.status));
+      const orderList = (res.list || []).filter(
+        (it: any) => allowed.includes(it.status) && it.mediaPaymentStatus !== 20
+      );
       orderOptions.value = orderList.map((it: any) => ({
         label: [it.orderNo, it.orderName].filter(Boolean).join(' ') || it.id,
         value: it.id,
@@ -1173,41 +1176,41 @@
     window.open(href, '_blank');
   }
   const columns: DataTableColumn<AdPayoutInfo>[] = [
-    { key: 'paymentNo', title: '付款单号', minWidth: 140, ellipsis: { tooltip: true } },
+    { key: 'paymentNo', title: '付款单号', width: 150, ellipsis: { tooltip: true } },
     {
       key: 'billType',
       title: '付款单类型',
-      width: 110,
+      width: 120,
       render: (row) => h('span', row.billTypeLabel || getAdPayoutBillTypeLabel(row.billType)),
     },
     {
       key: 'orderNo',
       title: '订单编号',
-      minWidth: 150,
+      width: 160,
       ellipsis: { tooltip: true },
       render: (row) => h('span', row.orderNo || '-'),
     },
-    { key: 'orderName', title: '关联订单', minWidth: 160, ellipsis: { tooltip: true } },
+    { key: 'orderName', title: '关联订单', width: 180, ellipsis: { tooltip: true } },
     {
       key: 'mediaNames',
       title: '下游客户',
-      minWidth: 160,
+      width: 180,
       ellipsis: { tooltip: true },
       render: (row) => h('span', row.mediaNames || '-'),
     },
     { key: 'amount', title: '付款金额', width: 120, render: (row) => h('span', `¥${row.amount ?? 0}`) },
+    {
+      key: 'status',
+      title: '付款状态',
+      width: 100,
+      render: (row) =>
+        h(NTag, { type: statusTagType(row.status) }, { default: () => getAdPayoutStatusLabel(row.status) }),
+    },
     { key: 'createTime', title: '创建时间', width: 110, render: (row) => h('span', fmtDate(row.createTime)) },
     { key: 'payTime', title: '付款时间', width: 110, render: (row) => h('span', fmtDate(row.payTime)) },
     { key: 'payUser', title: '付款人', width: 110, render: (row) => h('span', getUserName(row.payUser)) },
     { key: 'type', title: '类型', width: 100, render: (row) => h('span', getAdPayoutTypeLabel(row.type)) },
     { key: 'approveUser', title: '审核人', width: 110, render: (row) => h('span', getUserName(row.approveUser)) },
-    {
-      key: 'status',
-      title: '状态',
-      width: 100,
-      render: (row) =>
-        h(NTag, { type: statusTagType(row.status) }, { default: () => getAdPayoutStatusLabel(row.status) }),
-    },
     {
       key: 'action',
       title: '操作',

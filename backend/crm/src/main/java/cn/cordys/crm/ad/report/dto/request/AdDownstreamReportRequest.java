@@ -16,6 +16,15 @@ import java.util.List;
 @Schema(description = "下游客户报表请求")
 public class AdDownstreamReportRequest extends BasePageRequest {
 
+    @Schema(description = "订单名称（模糊）")
+    private String orderName;
+
+    @Schema(description = "订单编号（模糊）")
+    private String orderNo;
+
+    @Schema(description = "付款状态:0未支付/10部分支付/20已支付")
+    private Integer mediaPaymentStatus;
+
     @Schema(description = "下游客户名称（模糊）")
     private String downstreamMediaName;
 

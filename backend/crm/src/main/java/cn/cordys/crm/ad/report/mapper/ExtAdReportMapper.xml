@@ -157,6 +157,27 @@
         GROUP BY s.status
     </select>
 
+    <!-- 下游客户维度累计已付：按订单-下游客户明细汇总已付款(status=30)的付款明细 -->
+    <sql id="downstreamCumulativePaidJoin">
+        LEFT JOIN (
+            SELECT pm.order_downstream_media_id, SUM(pm.paid_amount) AS total_paid
+            FROM ad_payment_media pm
+            INNER JOIN ad_payment p ON p.id = pm.payment_id AND p.deleted = 0 AND p.status = 30
+            WHERE pm.deleted = 0
+            GROUP BY pm.order_downstream_media_id
+        ) cp ON cp.order_downstream_media_id = odm.id
+    </sql>
+
+    <!-- 付款状态：0未支付/10部分支付/20已支付（累计已付 >= 实际应付 即已支付） -->
+    <sql id="downstreamPaymentStatusExpr">
+        CASE
+            WHEN IFNULL(cp.total_paid, 0) &lt;= 0 THEN 0
+            WHEN IFNULL(odm.actual_payable, 0) &lt;= 0 THEN 20
+            WHEN cp.total_paid &gt;= odm.actual_payable THEN 20
+            ELSE 10
+        END
+    </sql>
+
     <!-- 下游客户报表：筛选条件（分页/导出共用） -->
     <sql id="downstreamMediaWhere">
         FROM ad_order_downstream_media odm
@@ -164,8 +185,19 @@
         LEFT JOIN ad_downstream_media d ON d.id = odm.downstream_media_id AND d.deleted = 0
         LEFT JOIN ad_upstream_agent ua ON ua.id = o.upstream_agent_id AND ua.deleted = 0
         LEFT JOIN ad_customer c ON c.id = o.customer_id AND c.deleted = 0
+        <include refid="downstreamCumulativePaidJoin"/>
         WHERE odm.organization_id = #{organizationId}
           AND odm.deleted = 0
+          AND o.status != 100
+        <if test="request.orderName != null and request.orderName != ''">
+            AND o.order_name LIKE CONCAT('%', #{request.orderName}, '%')
+        </if>
+        <if test="request.orderNo != null and request.orderNo != ''">
+            AND o.order_no LIKE CONCAT('%', #{request.orderNo}, '%')
+        </if>
+        <if test="request.mediaPaymentStatus != null">
+            AND (<include refid="downstreamPaymentStatusExpr"/>) = #{request.mediaPaymentStatus}
+        </if>
         <if test="request.downstreamMediaName != null and request.downstreamMediaName != ''">
             AND d.name LIKE CONCAT('%', #{request.downstreamMediaName}, '%')
         </if>
@@ -185,6 +217,8 @@
             odm.id                       AS id,
             odm.order_id                 AS orderId,
             o.order_no                   AS orderNo,
+            <include refid="downstreamPaymentStatusExpr"/> AS mediaPaymentStatus,
+            IFNULL(cp.total_paid, 0)     AS cumulativePaid,
             o.delivery_start_date        AS deliveryStartDate,
             ua.name                      AS upstreamAgentName,
             c.name                       AS customerName,
@@ -206,6 +240,8 @@
             odm.id                       AS id,
             odm.order_id                 AS orderId,
             o.order_no                   AS orderNo,
+            <include refid="downstreamPaymentStatusExpr"/> AS mediaPaymentStatus,
+            IFNULL(cp.total_paid, 0)     AS cumulativePaid,
             o.delivery_start_date        AS deliveryStartDate,
             ua.name                      AS upstreamAgentName,
             c.name                       AS customerName,

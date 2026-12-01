@@ -10,10 +10,18 @@ import cn.cordys.crm.ad.report.dto.request.AdDownstreamReportRequest;
 import cn.cordys.crm.ad.report.dto.response.AdDownstreamReportResponse;
 import cn.cordys.crm.ad.report.service.AdReportService;
 import cn.idev.excel.EasyExcel;
+import cn.idev.excel.write.metadata.style.WriteCellStyle;
+import cn.idev.excel.write.metadata.style.WriteFont;
+import cn.idev.excel.write.style.HorizontalCellStyleStrategy;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
+import org.apache.poi.ss.usermodel.BorderStyle;
+import org.apache.poi.ss.usermodel.FillPatternType;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.IndexedColors;
+import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -124,15 +132,65 @@ public class AdReportController {
             response.setCharacterEncoding("UTF-8");
             String fileName = "下游客户报表_" + System.currentTimeMillis() + ".xlsx";
             response.setHeader("Content-disposition", "attachment;filename=" + URLEncoder.encode(fileName, "UTF-8"));
-            EasyExcel.write(response.getOutputStream()).head(head).sheet("下游客户报表").doWrite(rows);
+            EasyExcel.write(response.getOutputStream())
+                    .head(head)
+                    .registerWriteHandler(buildColumnWidthStrategy())
+                    .registerWriteHandler(buildHorizontalStyleStrategy())
+                    .sheet("下游客户报表")
+                    .doWrite(rows);
         } catch (Exception e) {
             throw new GenericException("导出失败：" + e.getMessage());
         }
     }
 
+    /** 列宽策略：按表头中英文字符数自适应（与订单导出一致）。 */
+    private cn.idev.excel.write.style.column.AbstractHeadColumnWidthStyleStrategy buildColumnWidthStrategy() {
+        return new cn.idev.excel.write.style.column.AbstractHeadColumnWidthStyleStrategy() {
+            @Override
+            protected Integer columnWidth(cn.idev.excel.metadata.Head head, Integer columnIndex) {
+                String headName = head.getHeadNameList().getFirst();
+                int width = 0;
+                for (char c : headName.toCharArray()) {
+                    width += (c >= 0x4e00 && c <= 0x9fa5) ? 3 : 2;
+                }
+                return Math.min(Math.max(width + 6, 12), 60);
+            }
+        };
+    }
+
+    /** 表头深灰底白字加粗居中 + 数据行细边框垂直居中（与订单导出一致）。 */
+    private HorizontalCellStyleStrategy buildHorizontalStyleStrategy() {
+        WriteCellStyle headStyle = new WriteCellStyle();
+        headStyle.setFillForegroundColor(IndexedColors.GREY_50_PERCENT.getIndex());
+        headStyle.setFillPatternType(FillPatternType.SOLID_FOREGROUND);
+        WriteFont headFont = new WriteFont();
+        headFont.setFontName("微软雅黑");
+        headFont.setFontHeightInPoints((short) 11);
+        headFont.setBold(true);
+        headFont.setColor(IndexedColors.WHITE.getIndex());
+        headStyle.setWriteFont(headFont);
+        headStyle.setHorizontalAlignment(HorizontalAlignment.CENTER);
+        headStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+
+        WriteCellStyle contentStyle = new WriteCellStyle();
+        WriteFont contentFont = new WriteFont();
+        contentFont.setFontName("微软雅黑");
+        contentFont.setFontHeightInPoints((short) 10);
+        contentStyle.setWriteFont(contentFont);
+        contentStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+        contentStyle.setHorizontalAlignment(HorizontalAlignment.LEFT);
+        contentStyle.setBorderTop(BorderStyle.THIN);
+        contentStyle.setBorderBottom(BorderStyle.THIN);
+        contentStyle.setBorderLeft(BorderStyle.THIN);
+        contentStyle.setBorderRight(BorderStyle.THIN);
+
+        return new HorizontalCellStyleStrategy(headStyle, contentStyle);
+    }
+
     private static final List<String> DEFAULT_DOWNSTREAM_HEAD_KEYS = Arrays.asList(
-            "deliveryStartDate", "upstreamAgentName", "customerName", "orderName", "downstreamMediaName",
-            "payableAmount", "noRebateAmount", "rebateMode", "rebateValue", "rebateAmount", "actualPayable");
+            "deliveryStartDate", "upstreamAgentName", "customerName", "orderName", "mediaPaymentStatus",
+            "downstreamMediaName", "payableAmount", "noRebateAmount", "rebateMode", "rebateValue", "rebateAmount",
+            "actualPayable", "cumulativePaid");
 
     private static final Map<String, Function<AdDownstreamReportResponse, Object>> DOWNSTREAM_VALUE_MAPPER = new HashMap<>();
 
@@ -141,7 +199,14 @@ public class AdReportController {
         DOWNSTREAM_VALUE_MAPPER.put("upstreamAgentName", AdDownstreamReportResponse::getUpstreamAgentName);
         DOWNSTREAM_VALUE_MAPPER.put("customerName", AdDownstreamReportResponse::getCustomerName);
         DOWNSTREAM_VALUE_MAPPER.put("orderNo", AdDownstreamReportResponse::getOrderNo);
+        DOWNSTREAM_VALUE_MAPPER.put("mediaPaymentStatus", r -> {
+            if (r.getMediaPaymentStatus() == null) return "";
+            if (r.getMediaPaymentStatus() == 20) return "已支付";
+            if (r.getMediaPaymentStatus() == 10) return "部分支付";
+            return "未支付";
+        });
         DOWNSTREAM_VALUE_MAPPER.put("orderName", AdDownstreamReportResponse::getOrderName);
+        DOWNSTREAM_VALUE_MAPPER.put("cumulativePaid", AdDownstreamReportResponse::getCumulativePaid);
         DOWNSTREAM_VALUE_MAPPER.put("downstreamMediaName", AdDownstreamReportResponse::getDownstreamMediaName);
         DOWNSTREAM_VALUE_MAPPER.put("mediaType", AdDownstreamReportResponse::getMediaType);
         DOWNSTREAM_VALUE_MAPPER.put("payableAmount", AdDownstreamReportResponse::getPayableAmount);
